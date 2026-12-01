@@ -8,9 +8,9 @@ export default defineConfig({
     emptyOutDir: true,
     lib: {
       entry: "./src/main.ts",
-      name: "HomeCoreSwitches",
+      name: "Design01",
       formats: ["iife"],
-      fileName: () => "homecore-switches.js",
+      fileName: () => "design-01.js",
     },
   },
 });

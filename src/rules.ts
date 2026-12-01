@@ -1,6 +1,6 @@
-/* HomeCore rules as switches: values from the HomeCore rules doc and Figma Components page. */
+/* Design 01 rules as switches: values from the rules doc and the Figma Components page. */
 
-export interface HomeCoreRule {
+export interface DesignRule {
   key: string;
   name: string;
   rule: string;
@@ -12,7 +12,7 @@ export interface HomeCoreRule {
   light?: Record<string, string>;
 }
 
-export const RULES: HomeCoreRule[] = [
+export const RULES: DesignRule[] = [
   {
     key: "cards",
     name: "Cards",
@@ -259,7 +259,7 @@ export const RULES: HomeCoreRule[] = [
   {
     key: "colours",
     name: "Colours",
-    rule: "HomeCore page, card and text colours; #03A9F4 the one accent in both modes",
+    rule: "Page, card and text colours; #03A9F4 the one accent in both modes",
     vars: {
       "--primary-color": "#03a9f4",
       "--ha-color-primary-40": "#03a9f4",

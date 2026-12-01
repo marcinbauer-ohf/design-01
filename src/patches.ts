@@ -60,13 +60,13 @@ export const PATCHES: Record<string, string> = {
     .background {
       border-radius: ${TILE_CORNER};
     }
-    :host([hc-tall]) .background {
+    :host([d01-tall]) .background {
       border-radius: ${TILE_CORNER_TALL};
     }
     .content {
       padding: var(--ha-tile-head-padding, 0 10px);
     }
-    :host([hc-tall]) .content {
+    :host([d01-tall]) .content {
       padding: var(--ha-tile-head-padding-tall, var(--ha-tile-head-padding, 0 10px));
       align-items: var(--ha-tile-head-align, center);
       flex-grow: var(--ha-tile-head-grow, 1);
@@ -77,7 +77,7 @@ export const PATCHES: Record<string, string> = {
       height: var(--ha-tile-head-height-tall, auto);
       flex-shrink: 1;
     }
-    :host([hc-tall]) ::slotted([slot="features"]) {
+    :host([d01-tall]) ::slotted([slot="features"]) {
       margin-top: auto;
     }
     ::slotted([slot="features"]) {
@@ -88,7 +88,7 @@ export const PATCHES: Record<string, string> = {
     ha-card {
       border-radius: ${TILE_CORNER};
     }
-    ha-card:has(ha-tile-container[hc-tall]) {
+    ha-card:has(ha-tile-container[d01-tall]) {
       border-radius: ${TILE_CORNER_TALL};
     }
   `,
@@ -103,20 +103,20 @@ export const PATCHES: Record<string, string> = {
     }
   `,
 
-  /* a row of view buttons (calendar, history…) drawn as HomeCore Segments */
+  /* a row of view buttons (calendar, history…) drawn as Segments */
   "ha-button-toggle-group": `
-    :host([hc~="segments"]) wa-button-group {
+    :host([d01~="segments"]) wa-button-group {
       box-sizing: border-box;
       padding: var(--ha-segments-padding);
       border-radius: var(--ha-segments-border-radius);
       background: var(--ha-color-form-background);
       border: 0.4px solid var(--divider-color);
     }
-    :host([hc~="segments"]) wa-button-group::part(base) {
+    :host([d01~="segments"]) wa-button-group::part(base) {
       gap: var(--ha-segments-padding);
     }
     /* Figma Segments: only the selected segment has a fill (the card's) */
-    :host([hc~="segments"]) ha-button {
+    :host([d01~="segments"]) ha-button {
       --wa-color-neutral-fill-normal: transparent;
       --wa-color-neutral-on-normal: var(--secondary-text-color);
       --wa-color-neutral-fill-loud: var(--card-background-color);
@@ -137,18 +137,18 @@ export const PATCHES: Record<string, string> = {
       inset-inline-end: var(--ha-fab-offset, var(--ha-fab-inset, var(--ha-space-4)));
     }
     /* only while the Calendar switch is on (the plugin marks the part) */
-    :host([hc~="calendar"]) .prev,
-    :host([hc~="calendar"]) .next {
+    :host([d01~="calendar"]) .prev,
+    :host([d01~="calendar"]) .next {
       --ha-icon-button-size: 40px;
     }
     /* Figma Button: the field fill (no colour) */
-    :host([hc~="calendar"]) ha-button.today {
+    :host([d01~="calendar"]) ha-button.today {
       --wa-color-neutral-fill-normal: var(--ha-color-form-background);
       --wa-color-neutral-on-normal: var(--primary-text-color);
       --wa-color-neutral-fill-quiet: var(--ha-color-form-background);
       --wa-color-neutral-on-quiet: var(--primary-text-color);
     }
-    :host([hc~="calendar"]) h1 {
+    :host([d01~="calendar"]) h1 {
       font-size: 18px;
       font-weight: 500;
       line-height: 1.1;

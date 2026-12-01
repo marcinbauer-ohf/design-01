@@ -1,5 +1,5 @@
 /*
- * HomeCore switches: HomeCore's design rules as on/off switches on your own
+ * Design 01: Design 01's rules as on/off switches on your own
  * Home Assistant.
  *
  * - "Works now" switches only set Home Assistant's own theme settings.
@@ -20,11 +20,11 @@ import {
   type GroupKey,
 } from "./rules";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 declare global {
   interface Window {
-    __homecoreSwitches?: string;
+    __design01?: string;
   }
 }
 
@@ -40,8 +40,8 @@ interface Settings {
   showNames: boolean;
 }
 
-const KEY = "homecore-switches";
-/* someone who installs it sees HomeCore straight away: every rule on, cards
+const KEY = "design-01";
+/* someone who installs it sees Design 01 straight away: every rule on, cards
  * out of popups, cards kept on settings pages */
 const DEFAULTS: Settings = {
   open: true,
@@ -95,7 +95,7 @@ let varsEl: HTMLStyleElement | undefined;
 const applyRules = () => {
   if (!varsEl) {
     varsEl = document.createElement("style");
-    varsEl.id = "homecore-switches";
+    varsEl.id = "design-01";
     document.head.append(varsEl);
   }
   if (holding) {
@@ -143,7 +143,7 @@ const markTall = (el: HTMLElement) => {
   const tall =
     !!el.querySelector(':scope > [slot="features"]') &&
     !el.shadowRoot?.querySelector(".container.inline");
-  if (el.hasAttribute("hc-tall") !== tall) el.toggleAttribute("hc-tall", tall);
+  if (el.hasAttribute("d01-tall") !== tall) el.toggleAttribute("d01-tall", tall);
 };
 
 for (const [tag, sheet] of sheets) {
@@ -166,7 +166,7 @@ for (const [tag, sheet] of sheets) {
   });
 }
 
-/* which switches are on, written on each patched part as hc="cards tiles…",
+/* which switches are on, written on each patched part as d01="cards tiles…",
  * for rules that can only be CSS while their switch is on */
 const onKeys = () =>
   holding
@@ -176,7 +176,7 @@ const onKeys = () =>
         ...STRIP.filter((st) => settings[st.key]).map((st) => st.key),
       ].join(" ");
 
-/* Home Assistant's own neutral look for buttons that HomeCore doesn't colour:
+/* Home Assistant's own neutral look for buttons that Design 01 doesn't colour:
  * the plugin swaps the part's variant while the switch is on, then puts the
  * original back */
 const SWAPS: {
@@ -219,7 +219,7 @@ const swapAttrs = (el: HTMLElement) => {
   for (const swap of SWAPS) {
     if (swap.host !== el.localName || !el.shadowRoot) continue;
     const on = !holding && !!settings.rules[swap.rule];
-    const keep = `data-hc-was-${swap.attr}`;
+    const keep = `data-d01-was-${swap.attr}`;
     for (const target of el.shadowRoot.querySelectorAll<HTMLElement>(
       swap.sel,
     )) {
@@ -249,7 +249,7 @@ const patchElement = (el: HTMLElement) => {
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
     }
     const keys = onKeys();
-    if (el.getAttribute("hc") !== keys) el.setAttribute("hc", keys);
+    if (el.getAttribute("d01") !== keys) el.setAttribute("d01", keys);
   }
   if (el.localName === "ha-tile-container") markTall(el);
   swapAttrs(el);
@@ -466,9 +466,9 @@ const drawFlash = (els: HTMLElement[]) => {
     "border:0;background:transparent;overflow:visible;pointer-events:none;";
   const style = document.createElement("style");
   style.textContent =
-    "@keyframes hc-flash{0%,45%{opacity:1}100%{opacity:0}}" +
+    "@keyframes d01-flash{0%,45%{opacity:1}100%{opacity:0}}" +
     "div>i{position:absolute;box-sizing:border-box;border:2px solid #03a9f4;" +
-    "box-shadow:0 0 0 4px rgba(3,169,244,.25);animation:hc-flash 1.8s ease-out forwards}";
+    "box-shadow:0 0 0 4px rgba(3,169,244,.25);animation:d01-flash 1.8s ease-out forwards}";
   layer.append(style);
   for (const el of els.slice(0, 250)) {
     const r = el.getBoundingClientRect();
@@ -537,7 +537,7 @@ const frontEndList = () => {
     return [...lines, ""].join("\n");
   };
   return [
-    `# HomeCore switches ${VERSION}: front-end list`,
+    `# Design 01 ${VERSION}: front-end list`,
     "",
     "## Needs code",
     "",
@@ -842,10 +842,10 @@ const panelTemplate = (inWindow: boolean): TemplateResult => {
   const s = settings;
   const dark = isDark() ? "dark" : "light";
   if (!s.open && !inWindow) {
-    return html`<div class="hc ${dark}">
+    return html`<div class="d01 ${dark}">
       <button class="launcher" @click=${() => set({ open: true })}>
         <span class="icon-btn small faint">${svg(ICON.tune)}</span>
-        HomeCore
+        Design 01
       </button>
     </div>`;
   }
@@ -854,12 +854,12 @@ const panelTemplate = (inWindow: boolean): TemplateResult => {
     RULES.filter((r) => s.rules[r.key]).length +
     STRIP.filter((st) => s[st.key]).length;
   return html`
-    <div class="hc ${dark} ${inWindow ? "window" : ""}">
+    <div class="d01 ${dark} ${inWindow ? "window" : ""}">
       <div class="popup">
         <div class="head-row">
           <span class="icon-btn faint">${svg(ICON.tune)}</span>
           <span class="words">
-            <span class="name">HomeCore switches</span>
+            <span class="name">Design 01</span>
             <span class="subtitle">${on} of ${total} on</span>
           </span>
           ${
@@ -904,7 +904,7 @@ const panelTemplate = (inWindow: boolean): TemplateResult => {
 
         ${GROUPS.map((g) => groupTemplate(g))}
 
-        <p class="foot">HomeCore switches ${VERSION}</p>
+        <p class="foot">Design 01 ${VERSION}</p>
       </div>
     </div>
   `;
@@ -913,26 +913,26 @@ const panelTemplate = (inWindow: boolean): TemplateResult => {
 /* Figma: Popup 6:149, Row 5:121 (Setting), Switch 5:93, Tabs, Pill, Button */
 const PANEL_CSS = `
   :host { all: initial; }
-  .hc {
+  .d01 {
     --primary: #03a9f4;
     --font: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
     font-family: var(--font);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
   }
-  .hc.dark {
+  .d01.dark {
     color-scheme: dark;
     --card: #222222; --tile: #2b2b2b; --bright: #f1f1f1; --on-bright: #090909;
     --text: #d9d9d9; --title: #d9d9d9; --muted: #969696;
     --line: rgba(255,255,255,.14); --hover: rgba(255,255,255,.08);
-    --hc-icon: #2b2b2b; --lift: rgba(0,0,0,.5);
+    --d01-icon: #2b2b2b; --lift: rgba(0,0,0,.5);
   }
-  .hc.light {
+  .d01.light {
     color-scheme: light;
     --card: #fbf9f6; --tile: #f3efea; --bright: #26221e; --on-bright: #fbf9f6;
     --text: #26221e; --title: #55504a; --muted: #6a625a;
     --line: rgba(38,34,30,.12); --hover: rgba(38,34,30,.06);
-    --hc-icon: #f3efea; --lift: rgba(38,34,30,.16);
+    --d01-icon: #f3efea; --lift: rgba(38,34,30,.16);
   }
   * { box-sizing: border-box; }
   button { font: inherit; color: inherit; }
@@ -953,7 +953,7 @@ const PANEL_CSS = `
     border: 0; border-radius: 0; box-shadow: none;
   }
   @media (max-width: 600px) {
-    .hc:not(.window) .popup {
+    .d01:not(.window) .popup {
       left: 0; right: 0; bottom: 0; width: auto; max-height: 75vh;
       border-radius: 34px 34px 0 0; padding-bottom: 32px;
     }
@@ -972,7 +972,7 @@ const PANEL_CSS = `
   .icon-btn {
     flex: none; display: grid; place-items: center; padding: 0; border: 0;
     width: 40px; height: 40px; border-radius: 16px;
-    background: var(--hc-icon); color: var(--text);
+    background: var(--d01-icon); color: var(--text);
   }
   .icon-btn.faint { background: color-mix(in srgb, var(--text) 9%, transparent); }
   .icon-btn.small { width: 34px; height: 34px; border-radius: 12px; }
@@ -1085,10 +1085,10 @@ function update() {
 }
 
 function popOut() {
-  popup = window.open("", "homecore-switches", "width=460,height=820");
+  popup = window.open("", "design-01", "width=460,height=820");
   if (!popup) return;
   const doc = popup.document;
-  doc.title = "HomeCore switches";
+  doc.title = "Design 01";
   const style = doc.createElement("style");
   style.textContent = `${PANEL_CSS.replace(":host { all: initial; }", "body { margin: 0; }")}`;
   doc.head.replaceChildren(style);
@@ -1120,7 +1120,7 @@ const tick = () => {
 };
 
 const start = () => {
-  panelHost = document.createElement("homecore-switches");
+  panelHost = document.createElement("design-01");
   const root = panelHost.attachShadow({ mode: "open" });
   const style = document.createElement("style");
   style.textContent = PANEL_CSS;
@@ -1137,11 +1137,11 @@ const start = () => {
   window.addEventListener("location-changed", () => setTimeout(tick, 300));
 };
 
-if (!window.__homecoreSwitches) {
-  window.__homecoreSwitches = VERSION;
+if (!window.__design01) {
+  window.__design01 = VERSION;
   // eslint-disable-next-line no-console
   console.info(
-    `%c HomeCore switches ${VERSION} `,
+    `%c Design 01 ${VERSION} `,
     "background:#03a9f4;color:#fff;border-radius:4px",
   );
   if (document.readyState === "loading") {

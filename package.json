@@ -1,9 +1,9 @@
 {
-  "name": "homecore-switches",
+  "name": "design-01",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "HomeCore's design rules as switches on your own Home Assistant",
+  "description": "Design 01's rules as switches on your own Home Assistant",
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"

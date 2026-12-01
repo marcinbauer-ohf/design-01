@@ -1,6 +1,6 @@
-# HomeCore switches
+# Design 01
 
-HomeCore's design rules as on/off switches on your own Home Assistant. Flip a switch and your own pages change straight away, so you can see what each rule does and what it breaks.
+Design 01's rules as on/off switches on your own Home Assistant. Flip a switch and your own pages change straight away, so you can see what each rule does and what it breaks.
 
 Your switches are kept in your browser only. Nothing changes for anyone else in your home, and nothing is saved to Home Assistant.
 
@@ -17,7 +17,7 @@ Tap a tag to see the values and what isn't covered yet.
 
 **Basics** shows the switches. **All** adds:
 
-- **Hold to see the original**: hold the button to see Home Assistant as it is, let go to see HomeCore.
+- **Hold to see the original**: hold the button to see Home Assistant as it is, let go to see Design 01.
 - **Show what changes**: outlines everything a switch changed, for a moment.
 - **For front-end**: shows the setting names and copies the full front-end list.
 
@@ -25,16 +25,16 @@ Popups in Home Assistant block the rest of the page. To use the switches while a
 
 ## Install
 
-1. In HACS, open the menu → **Custom repositories**, add this repository's URL with the type **Dashboard**, and install **HomeCore switches**.
+1. In HACS, open the menu → **Custom repositories**, add this repository's URL with the type **Dashboard**, and install **Design 01**.
 2. So it loads on every page (settings too, not only dashboards), add this to `configuration.yaml` and restart Home Assistant:
 
    ```yaml
    frontend:
      extra_module_url:
-       - /hacsfiles/homecore-switches/homecore-switches.js
+       - /hacsfiles/design-01/design-01.js
    ```
 
-3. Reload the page. The **HomeCore** button is at the bottom right.
+3. Reload the page. The **Design 01** button is at the bottom centre.
 
 To remove it, delete those lines and uninstall it in HACS.
 
