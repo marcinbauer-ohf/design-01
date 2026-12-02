@@ -230,7 +230,24 @@ const patchStrategy = () =>
         },
       };
     };
+    // Installed as a HACS dashboard resource, the plugin can arrive after
+    // Overview was built (Overview doesn't load dashboard resources), so
+    // rebuild any Overview already on the page
+    rebuildOverview();
   });
+
+type HomePanel = HTMLElement & { _setLovelace?: () => Promise<void> };
+const rebuildOverview = () => {
+  const walk = (root: Document | ShadowRoot) => {
+    for (const el of root.querySelectorAll<HTMLElement>("*")) {
+      if (el.localName === "ha-panel-home") {
+        (el as HomePanel)._setLovelace?.().catch(() => undefined);
+      }
+      if (el.shadowRoot) walk(el.shadowRoot);
+    }
+  };
+  walk(document);
+};
 
 /* ---------- Edit overview › Personalize: a House name switch ---------- */
 

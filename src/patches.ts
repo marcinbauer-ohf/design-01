@@ -97,6 +97,10 @@ export const PATCHES: Record<string, string> = {
     ha-card:has(ha-tile-container[d01-tall]) {
       border-radius: ${TILE_CORNER_TALL};
     }
+    /* tiles have no edge line (Matt, 2 Dec); cards keep the 0.4 hairline */
+    :host([d01~="tiles"]) ha-card {
+      --ha-card-border-width: 0px;
+    }
     /* a device that's on is a soft tint of its colour with a
        richer icon; its controls take the same colour; an alert is solid red */
     :host([d01~="colours"][d01-tone="on"]) ha-card {
@@ -143,7 +147,17 @@ export const PATCHES: Record<string, string> = {
       --ha-tile-icon-fill: #e53935;
       --ha-tile-icon-glyph: #ffffff;
     }
-  `,  "ha-tile-icon": `
+  `,  /* an area tile is a tile with a Space (two rows or more): corner 28 on the
+     card, its hover layer and its header, so they all match (the card was
+     36 and the hover 24, so the hover's corners stuck out) */
+  "hui-area-card": `
+    :host([d01~="tiles"]) ha-card {
+      --ha-tile-border-radius: var(--ha-tile-border-radius-tall);
+      --ha-card-border-radius: var(--ha-tile-border-radius-tall);
+      border-radius: var(--ha-tile-border-radius-tall);
+    }
+  `,
+  "ha-tile-icon": `
     :host {
       --tile-icon-size: var(--ha-tile-icon-size, 36px);
     }
@@ -215,6 +229,21 @@ export const PATCHES: Record<string, string> = {
       font-weight: var(--ha-card-title-font-weight, var(--ha-font-weight-normal));
       line-height: var(--ha-card-title-line-height, var(--ha-line-height-condensed));
       letter-spacing: var(--ha-card-title-letter-spacing, -0.012em);
+    }
+    /* a card that ends in a list of rows keeps its 12 padding below the
+       last row, so the words don't sit on the bottom edge */
+    /* a card of setting rows: rows 12 in from the card's sides (the card's
+       padding), two-line rows 64 so the lines breathe, 12 under the last */
+    :host([d01~="rows"]) ::slotted([d01-row]) {
+      display: block;
+      margin-inline: var(--ha-space-3, 12px);
+      --ha-row-item-padding-inline: var(--ha-space-4, 16px);
+    }
+    :host([d01~="rows"]) ::slotted([d01-two-line]) {
+      --ha-row-item-min-height: 64px;
+    }
+    :host([d01~="rows"]) ::slotted([d01-last-row]) {
+      margin-bottom: var(--ha-space-3, 12px);
     }
     /* Figma Favourites card (View=Board): card padding 14 on top, 10 at the
        sides; title row 28 tall and 18 in, so the title starts 28 in; 10 above

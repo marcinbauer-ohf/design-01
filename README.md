@@ -92,6 +92,8 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 |---|---|---|
 | Corner, one row | 12 | 24 |
 | Corner, with controls | 12 | 28 |
+| Edge | 1 line | none (cards keep their 0.4 line) |
+| Area tile corners (card, hover) | card 36, hover 24 | 28, all matching |
 | Icon | 36 | 40 |
 | Padding, one row | 10 sides | 8 all round (icon corner 16 + 8 = tile corner 24) |
 | Padding, with controls | 10 sides, 0 top | 16 all round |
@@ -195,6 +197,10 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 | Gap | 16 | 12 |
 | Corner (and hover) | 4 | 24 |
 | List inside its card | 0 | 12 in |
+| Rows in a settings card | on the card's edge | 12 in from the card's sides, words 28 in (like the title) |
+| Intro text in a settings card | 16 in | 28 in, lined up with the title and rows |
+| Rows with two lines of text | 56 | 64 |
+| Space under the last row of a card (settings, profile) | 0 | 12 |
 | Map pictures | 48, corner 12 | 40, corner 16 |
 | Entities card rows | 40 tall, 8 apart, words 16 from the icon | 56 tall, 12 in, touching, words 12 from the icon |
 

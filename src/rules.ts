@@ -47,7 +47,7 @@ export const RULES: DesignRule[] = [
   {
     key: "tiles",
     name: "Tile layout",
-    rule: "One row: corner 24, padding 8 all round, icon 40. With controls: corner 28, padding 16 (12 inside a card or coloured section), head at the top, controls 44 tall and 12 apart",
+    rule: "One row: corner 24, padding 8 all round, icon 40. With controls: corner 28, padding 16 (12 inside a card or coloured section), head at the top, controls 44 tall and 12 apart. No edge line",
     vars: {
       "--ha-tile-border-radius": "24px",
       "--ha-tile-border-radius-tall": "28px",

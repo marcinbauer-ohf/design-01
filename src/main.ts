@@ -22,7 +22,7 @@ import {
   type GroupKey,
 } from "./rules";
 
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 
 declare global {
   interface Window {
@@ -40,6 +40,8 @@ interface Settings {
   mode: "basics" | "all";
   flash: boolean;
   showNames: boolean;
+  /** the Design 01 button at the bottom of the page */
+  showButton: boolean;
 }
 
 const KEY = "design-01";
@@ -53,6 +55,7 @@ const DEFAULTS: Settings = {
   mode: "basics",
   flash: true,
   showNames: false,
+  showButton: true,
 };
 
 const load = (): Settings => {
@@ -301,6 +304,8 @@ const patchElement = (el: HTMLElement) => {
   if (el.localName === "ha-tile-container") markTall(el);
   if (el.localName === "hui-tile-card") markTone(el as TileCard);
   if (el.localName === "hui-home-summary-card") markSummary(el);
+  profileSwitch(el);
+  if (el.localName === "ha-card") markLastRow(el);
   swapAttrs(el);
   refreshHomeTitle(el);
 };
@@ -891,6 +896,7 @@ let popup: Window | null = null;
 const panelTemplate = (inWindow: boolean): TemplateResult => {
   const s = settings;
   const dark = isDark() ? "dark" : "light";
+  if (!s.showButton && !inWindow) return html``;
   if (!s.open && !inWindow) {
     return html`<div class="d01 ${dark}">
       <button class="launcher" @click=${() => set({ open: true })}>
@@ -953,6 +959,16 @@ const panelTemplate = (inWindow: boolean): TemplateResult => {
         </div>
 
         ${GROUPS.map((g) => groupTemplate(g))}
+
+        <div class="list">
+          ${settingRow({
+            key: "showButton",
+            name: "Show the Design 01 button",
+            sub: "Turn it back on in your profile, under Browser settings",
+            checked: s.showButton,
+            onChange: (v) => set({ showButton: v, open: v ? s.open : false }),
+          })}
+        </div>
 
         <p class="foot">Design 01 ${VERSION}</p>
       </div>
@@ -1153,6 +1169,67 @@ function popOut() {
   }, 500);
   update();
 }
+
+/* a card made of setting rows (settings, profile): mark the rows so the card
+ * keeps its 12 padding round them, rows with two lines of text get 64, and
+ * the last row keeps 12 under it */
+const ROW_TAG = /-row$|^ha-list-item|^ha-row-item|^ha-md-list-item|^ha-settings-row$/;
+const TWO_LINES = '[slot="supporting-text"], [slot="description"], .secondary';
+const hasTwoLines = (el: HTMLElement) =>
+  !!el.querySelector(TWO_LINES) ||
+  !!el.shadowRoot?.querySelector(TWO_LINES) ||
+  [...(el.shadowRoot?.children ?? [])].some((c) => !!c.querySelector?.(TWO_LINES));
+const toggleAttr = (el: HTMLElement, name: string, on: boolean) => {
+  if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on);
+};
+/* in a card of rows everything starts 28 in, like the card's title (card
+ * padding 12 + 16): the intro text's own padding lives in the page's styles,
+ * so the plugin sets it on the element while Rows is on */
+const ALIGN = "calc(var(--ha-space-3, 12px) + var(--ha-space-4, 16px))";
+const markLastRow = (card: HTMLElement) => {
+  const children = [...card.children] as HTMLElement[];
+  const last = children[children.length - 1];
+  const hasRows = children.some((c) => ROW_TAG.test(c.localName));
+  const on = hasRows && !holding && !!settings.rules.rows;
+  for (const child of children) {
+    const row = ROW_TAG.test(child.localName);
+    toggleAttr(child, "d01-row", row);
+    toggleAttr(child, "d01-two-line", row && hasTwoLines(child));
+    toggleAttr(child, "d01-last-row", row && child === last);
+    if (child.classList.contains("card-content")) {
+      const want = on ? ALIGN : "";
+      if (child.style.paddingInline !== want) child.style.paddingInline = want;
+    }
+  }
+};
+
+/* ---------- a switch on the profile page (Browser settings) ---------- */
+
+type SwitchRow = HTMLElement & { checked?: boolean };
+const profileSwitch = (el: HTMLElement) => {
+  if (el.localName !== "ha-profile-section-browser" || !el.shadowRoot) return;
+  const card = el.shadowRoot.querySelector("ha-card");
+  if (!card) return;
+  let row = card.querySelector<SwitchRow>("#design-01-button");
+  if (!row) {
+    if (!customElements.get("ha-list-item-switch")) return;
+    row = document.createElement("ha-list-item-switch") as SwitchRow;
+    row.id = "design-01-button";
+    const head = document.createElement("span");
+    head.slot = "headline";
+    head.textContent = "Design 01 button";
+    const sub = document.createElement("span");
+    sub.slot = "supporting-text";
+    sub.textContent = "Shows the Design 01 button at the bottom of the page.";
+    row.append(head, sub);
+    row.addEventListener("change", (ev) => {
+      const on = !!(ev.target as SwitchRow).checked;
+      if (on !== settings.showButton) set({ showButton: on, open: on ? settings.open : false });
+    });
+    card.append(row);
+  }
+  if (row.checked !== settings.showButton) row.checked = settings.showButton;
+};
 
 /* ---------- start ---------- */
 
