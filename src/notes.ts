@@ -25,27 +25,87 @@ export const NOTES: Record<string, Note> = {
       ["Card (light)", "#FFFFFF", "#FBF9F6"],
       ["Text (light)", "#212121", "#26221E"],
       ["Accent", "#009AC7", "#03A9F4, both modes"],
+      ["Light that's on", "its colour at 20% behind the icon", "a soft tint of its colour (55% white) with a richer icon; a white light uses amber 255 170 0, not its kelvin peach"],
+      ["Other devices that are on", "their colour at 20%", "the same soft tint of their kind's colour: climate, covers, media, fans, switches…"],
+      ["Controls on a tile that's on", "Home Assistant's colour (white lights: kelvin peach)", "the same colour as the icon"],
+      ["Brightness bar (white light)", "flat #FFAA00", "gradient #FFC247 → #FFAA00"],
+      ["Warmth bar", "Home Assistant's kelvin colours (peach to blue)", "#FFAA00, #FFC247, warm white #FFF7EE, cool #D7E7FF"],
+      ["Alerts (smoke, leak, unlocked, triggered…)", "red at 20%", "solid red #E53935 chip, white icon"],
+      ["Tile icon at rest", "its colour at 20%", "solid grey chip #3A3A3A dark / #E6E6E6 light, icon in the text colour"],
+      ["Summaries", "coloured icon, no chip", "grey chip, icon in its colour (dark enough to read)"],
+      ["Badge icons with no state colour (sensors)", "accent blue", "the text colour"],
+    ],
+    code: [
+      "src/components/tile/ha-tile-icon.ts",
+      "src/panels/lovelace/cards/hui-tile-card.ts",
+      "src/panels/lovelace/badges/hui-entity-badge.ts",
+      "src/components/ha-control-slider.ts",
+      "src/panels/lovelace/card-features/hui-light-brightness-card-feature.ts",
+      "src/panels/lovelace/card-features/hui-light-color-temp-card-feature.ts",
     ],
   },
   type: {
-    was: [["Font", "Roboto", "Geist"]],
+    was: [
+      ["Font", "Roboto", "Geist"],
+      ["Room kept for the weather °C", "24 (Roboto's width)", "32 (Geist's °C is 27 wide and was cut off)"],
+    ],
     code: ["src/html/_style_base.html.template"],
+  },
+  titles: {
+    was: [
+      ["Card title (entities, history, logbook…)", "24, 400", "18, 500, −2%"],
+      ["Weather condition", "28", "18"],
+      ["Calendar month", "24", "18, 500"],
+      ["Card title place", "20 down, 16 in, 24 above the content", "16 down, 28 in (card 12 + 16), 16 above the content"],
+      ["Card content", "16 in", "12 in"],
+      ["Calendar title row", "12 down, 8 in", "28 tall, 12 down, title 28 in; Today and views 20 in, 12 below"],
+      ["Section label (Summaries, Favourites…)", "16, 400, line 1.6", "18, 400, line 1.2, −1% (16 on phones)"],
+    ],
+    code: [
+      "src/panels/lovelace/cards/hui-heading-card.ts",
+      "src/components/ha-card.ts",
+      "src/panels/lovelace/cards/hui-weather-forecast-card.ts",
+      "src/panels/calendar/ha-full-calendar.ts",
+    ],
+  },
+  groupHome: {
+    was: [
+      ["Favourites", "a heading, then one card per favourite", "one card, rows inside, no heading"],
+      ["Summaries", "a heading, then one card per summary", "one card, rows inside, no heading"],
+    ],
+    code: [
+      "src/panels/lovelace/strategies/home/home-overview-view-strategy.ts",
+      "src/panels/lovelace/sections/hui-grid-section.ts",
+    ],
+  },
+  homeTitle: {
+    was: [
+      ["Page title", "none", "house name, 52 bold (46 on phones)"],
+      ["Greeting", "20 bold, the only title", "16 grey, above the house name"],
+      ["Edit overview", "Welcome message", "Welcome message + House name"],
+    ],
+    code: [
+      "src/panels/lovelace/strategies/home/home-overview-view-strategy.ts",
+      "src/panels/home/dialogs/dialog-edit-home.ts",
+      "src/data/frontend.ts",
+    ],
   },
   shadows: {
     was: [["Shadows", "soft", "none"]],
   },
   grid: {
     was: [
-      ["Row height", "56", "60"],
+      ["Row height", "56", "56 (unchanged)"],
       ["Space between cards", "8", "16"],
       ["Space between sections", "32 across, 24 down", "16"],
     ],
   },
   sections: {
     was: [
-      ["Corner", "16", "34"],
-      ["Padding", "8", "10"],
-      ["Space between cards inside", "8", "10"],
+      ["Corner", "16", "36"],
+      ["Padding", "8", "12"],
+      ["Space between cards inside", "8", "12"],
+      ["Strip holding a section's handle and menu (edit mode)", "the section's corner (a dome)", "top corners 16, like the buttons in it"],
     ],
     code: [
       "src/panels/lovelace/sections/section-container.ts",
@@ -54,7 +114,7 @@ export const NOTES: Record<string, Note> = {
   },
   cards: {
     was: [
-      ["Corner", "12", "34"],
+      ["Corner", "12", "36"],
       ["Edge", "1", "0.4"],
     ],
   },
@@ -63,9 +123,11 @@ export const NOTES: Record<string, Note> = {
       ["Corner, one row", "12", "24"],
       ["Corner, with controls", "12", "28"],
       ["Icon", "36", "40"],
-      ["Padding, with controls", "10 sides, 0 top", "18 all round"],
-      ["Controls", "42 tall", "46 tall"],
-      ["Space between controls", "12", "14"],
+      ["Padding, one row", "10 sides", "8 all round (icon corner 16 + 8 = tile corner 24)"],
+      ["Padding, with controls", "10 sides, 0 top", "16 all round"],
+      ["Padding, with controls, inside a card or coloured section", "10 sides, 0 top", "12 all round"],
+      ["Controls", "42 tall", "44 tall"],
+      ["Space between controls", "12", "12"],
     ],
     code: [
       "src/components/tile/ha-tile-container.ts",
@@ -79,6 +141,12 @@ export const NOTES: Record<string, Note> = {
       ["Size", "48", "40"],
       ["Shape", "round", "corner 16"],
       ["Tile icon shape", "round", "corner 16"],
+      ["Section handle and menu (edit mode)", "36 buttons, 20 icons", "40 buttons, 24 icons"],
+      ["Icon in a row (entities card)", "bare, in its state colour", "40 box, corner 16, faint fill, text colour (lights that are on keep their colour)"],
+    ],
+    code: [
+      "src/components/entity/state-badge.ts",
+      "src/panels/lovelace/components/hui-generic-entity-row.ts",
     ],
   },
   controls: {
@@ -86,7 +154,7 @@ export const NOTES: Record<string, Note> = {
   },
   segments: {
     was: [
-      ["Height", "set by the content", "46"],
+      ["Height", "set by the content", "44"],
       ["Corner", "12", "16"],
       ["Each segment's corner", "8", "12"],
       ["Selected segment", "blue", "card fill"],
@@ -98,24 +166,24 @@ export const NOTES: Record<string, Note> = {
   },
   buttons: {
     was: [
-      ["Height", "40", "46"],
+      ["Height", "40", "44"],
       ["Shape", "pill", "corner 16"],
     ],
   },
   switch: {
     was: [
-      ["Size", "48 × 24", "42 × 24"],
+      ["Size", "48 × 24", "40 × 24"],
       ["Knob", "18", "20"],
     ],
   },
   inputs: {
     was: [
-      ["Height", "56", "46"],
+      ["Height", "56", "44"],
       ["Shape", "underlined, no corners", "corner 16, 0.4 hairline"],
       ["Label", "inside the field", "above it, 12, 8 apart"],
       ["Focus", "blue underline", "blue ring"],
-      ["Search", "40, corner 10", "46, corner 16"],
-      ["Space between fields", "8", "14"],
+      ["Search", "40, corner 10", "44, corner 16"],
+      ["Space between fields", "8", "16"],
       ["Empty warning area", "28", "0"],
     ],
     code: [
@@ -128,12 +196,13 @@ export const NOTES: Record<string, Note> = {
   },
   rows: {
     was: [
-      ["Row height", "48", "60"],
-      ["Padding", "12 / 16", "10"],
-      ["Gap", "16", "10"],
+      ["Row height", "48", "56"],
+      ["Padding", "12 / 16", "12 sides; the 56 height centres the content (8 above and below a 40 icon)"],
+      ["Gap", "16", "12"],
       ["Corner (and hover)", "4", "24"],
-      ["List inside its card", "0", "10 in"],
+      ["List inside its card", "0", "12 in"],
       ["Map pictures", "48, corner 12", "40, corner 16"],
+      ["Entities card rows", "40 tall, 8 apart, words 16 from the icon", "56 tall, 12 in, touching, words 12 from the icon"],
     ],
     code: [
       "src/components/item/ha-list-item-base.ts",
@@ -142,18 +211,18 @@ export const NOTES: Record<string, Note> = {
   },
   tables: {
     was: [
-      ["Row height", "52 / 60 / 72", "60"],
-      ["Cell padding", "16", "10"],
-      ["Content from the edge", "16", "20"],
+      ["Row height", "52 / 60 / 72", "56"],
+      ["Cell padding", "16", "12"],
+      ["Content from the edge", "16", "24"],
       ["Line between rows", "1", "0.4"],
     ],
     code: ["src/components/data-table/ha-data-table.ts"],
   },
   automationRows: {
     was: [
-      ["Corner", "12 (34 with Cards on)", "24"],
-      ["Height", "48", "60"],
-      ["Padding", "12", "10"],
+      ["Corner", "12 (36 with Cards on)", "24"],
+      ["Height", "48", "56"],
+      ["Padding", "12", "12"],
       ["Icon", "bare, at the top", "40 box, corner 16, centred"],
     ],
     code: [
@@ -165,8 +234,8 @@ export const NOTES: Record<string, Note> = {
     was: [
       ["Lines", "1", "0.4"],
       ["Box inside the card", "edge, corner 4", "none"],
-      ["Card padding", "8", "10"],
-      ["Add event from the card's corner", "24", "18"],
+      ["Card padding", "8", "12"],
+      ["Add event from the card's corner", "24", "16"],
       ["Buttons and views", "blue", "neutral"],
       ["Arrows", "32", "40"],
       ["Title", "24", "18"],
@@ -181,11 +250,12 @@ export const NOTES: Record<string, Note> = {
   },
   popups: {
     was: [
-      ["Corner", "20", "34"],
+      ["Corner", "20", "36"],
       ["Padding", "24", "20"],
       ["Header sides", "4–8", "20"],
       ["Header height", "48", "40"],
-      ["Map sheet corner", "16", "34"],
+      ["Space between parts (map sheet)", "8", "16"],
+      ["Map sheet corner", "16", "36"],
     ],
     code: [
       "src/components/ha-dialog-header.ts",

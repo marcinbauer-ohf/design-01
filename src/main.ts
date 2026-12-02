@@ -10,7 +10,9 @@
  * for anyone else in the home.
  */
 import { html, nothing, render, type TemplateResult } from "lit";
+import { refreshHomeTitle, setupHomeTitle } from "./home-title";
 import { NOTES, codeLink } from "./notes";
+import { summaryInk, toneFor, type EntityState } from "./tones";
 import { PAGE_CSS, PATCHES } from "./patches";
 import {
   GROUPS,
@@ -20,7 +22,7 @@ import {
   type GroupKey,
 } from "./rules";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 declare global {
   interface Window {
@@ -45,7 +47,7 @@ const KEY = "design-01";
  * out of popups, cards kept on settings pages */
 const DEFAULTS: Settings = {
   open: true,
-  rules: Object.fromEntries(RULES.map((r) => [r.key, true])),
+  rules: Object.fromEntries(RULES.map((r) => [r.key, !r.off])),
   stripPopups: true,
   stripSettings: false,
   mode: "basics",
@@ -78,6 +80,8 @@ const save = () => {
 
 let settings: Settings = load();
 let holding = false;
+
+setupHomeTitle(() => !holding && !!settings.rules.homeTitle);
 
 /* ---------- dark or light: follow Home Assistant ---------- */
 
@@ -146,12 +150,55 @@ const markTall = (el: HTMLElement) => {
   if (el.hasAttribute("d01-tall") !== tall) el.toggleAttribute("d01-tall", tall);
 };
 
+/* Design 01 colours: each tile's icon chip (tones.ts) */
+type TileCard = HTMLElement & {
+  _config?: { entity?: string };
+  hass?: { states: Record<string, EntityState> };
+};
+const TONE_VARS = ["--d01-rgb", "--d01-soft", "--d01-ink", "--d01-bar"];
+const markTone = (el: TileCard) => {
+  const id = el._config?.entity;
+  const { tone, vars } = id ? toneFor(id, el.hass?.states[id]) : { tone: "", vars: {} as Record<string, string> };
+  if ((el.getAttribute("d01-tone") ?? "") !== tone) {
+    if (tone) el.setAttribute("d01-tone", tone);
+    else el.removeAttribute("d01-tone");
+  }
+  for (const name of TONE_VARS) {
+    const v = (vars as Record<string, string>)[name] ?? "";
+    if (el.style.getPropertyValue(name) !== v) {
+      if (v) el.style.setProperty(name, v);
+      else el.style.removeProperty(name);
+    }
+  }
+};
+/* a summary's icon in its own colour on the grey chip */
+const markSummary = (el: HTMLElement) => {
+  const card = el.shadowRoot?.querySelector("ha-card");
+  if (!card) return;
+  const colour = getComputedStyle(card).getPropertyValue("--tile-color").trim();
+  const ink = colour ? summaryInk(colour, isDark()) : "";
+  if (el.style.getPropertyValue("--d01-sum-ink") !== ink) {
+    if (ink) el.style.setProperty("--d01-sum-ink", ink);
+    else el.style.removeProperty("--d01-sum-ink");
+  }
+};
+
 for (const [tag, sheet] of sheets) {
   customElements.whenDefined(tag).then(() => {
     const cls = customElements.get(tag) as LitClass | undefined;
     // parts made from now on get the styles from the start
     if (cls?.elementStyles && !cls.elementStyles.includes(sheet)) {
       cls.elementStyles.push(sheet);
+    }
+    if (tag === "hui-tile-card" && cls) {
+      const updated = cls.prototype.updated;
+      cls.prototype.updated = function (
+        this: HTMLElement,
+        changed: Map<string, unknown>,
+      ) {
+        updated?.call(this, changed);
+        markTone(this as TileCard);
+      };
     }
     if (tag === "ha-tile-container" && cls) {
       const updated = cls.prototype.updated;
@@ -252,7 +299,10 @@ const patchElement = (el: HTMLElement) => {
     if (el.getAttribute("d01") !== keys) el.setAttribute("d01", keys);
   }
   if (el.localName === "ha-tile-container") markTall(el);
+  if (el.localName === "hui-tile-card") markTone(el as TileCard);
+  if (el.localName === "hui-home-summary-card") markSummary(el);
   swapAttrs(el);
+  refreshHomeTitle(el);
 };
 
 /* ---------- walking the whole page, through shadow roots ---------- */
@@ -938,12 +988,12 @@ const PANEL_CSS = `
   button { font: inherit; color: inherit; }
   p { margin: 0; }
 
-  /* Popup: 440 wide, padding 20, gap 14, corner 34, card fill, hairline */
+  /* Popup: 440 wide, padding 20, gap 16, corner 36, card fill, hairline */
   .popup {
     position: fixed; right: 16px; bottom: 16px; z-index: 2147483647;
     width: 440px; max-height: calc(100vh - 32px); overflow: auto;
-    display: flex; flex-direction: column; gap: 14px;
-    padding: 20px; border-radius: 34px;
+    display: flex; flex-direction: column; gap: 16px;
+    padding: 20px; border-radius: 36px;
     background: var(--card); border: .4px solid var(--line);
     box-shadow: 0 12px 40px var(--lift);
     overscroll-behavior: contain;
@@ -955,11 +1005,11 @@ const PANEL_CSS = `
   @media (max-width: 600px) {
     .d01:not(.window) .popup {
       left: 0; right: 0; bottom: 0; width: auto; max-height: 75vh;
-      border-radius: 34px 34px 0 0; padding-bottom: 32px;
+      border-radius: 36px 36px 0 0; padding-bottom: 32px;
     }
   }
 
-  /* Head row 40: icon button 40, title 14/20 600, subtitle 16/20; close 34 */
+  /* Head row 40: icon button 40, title 14/20 600, subtitle 16/20; close 32 */
   .head-row { display: flex; align-items: center; gap: 12px; min-height: 40px; }
   .head-row .words { flex: 1; }
   .words { display: flex; flex-direction: column; min-width: 0; }
@@ -975,15 +1025,15 @@ const PANEL_CSS = `
     background: var(--d01-icon); color: var(--text);
   }
   .icon-btn.faint { background: color-mix(in srgb, var(--text) 9%, transparent); }
-  .icon-btn.small { width: 34px; height: 34px; border-radius: 12px; }
+  .icon-btn.small { width: 32px; height: 32px; border-radius: 12px; }
   .icon-btn.plain { background: none; color: var(--muted); cursor: pointer; }
   .icon-btn.plain:hover { background: var(--hover); color: var(--text); }
   .icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
   .icon-btn.small svg { width: 20px; height: 20px; }
 
-  /* Tabs: 38 pill, padding 4, gap 4; tab 12 corner, padding 0 12 */
+  /* Tabs: 40 pill, padding 4, gap 4; tab 12 corner, padding 0 12 */
   .tabs {
-    align-self: flex-start; display: flex; gap: 4px; padding: 4px; height: 38px;
+    align-self: flex-start; display: flex; gap: 4px; padding: 4px; height: 40px;
     border-radius: 16px; background: var(--tile); border: .4px solid var(--line);
   }
   .tabs button {
@@ -992,48 +1042,48 @@ const PANEL_CSS = `
   }
   .tabs button[aria-selected="true"] { background: var(--card); color: var(--text); }
 
-  /* Button: 46, corner 16, padding 0 16, Geist 600 14/20 */
+  /* Button: 44, corner 16, padding 0 16, Geist 600 14/20 */
   .btn {
-    height: 46px; padding: 0 16px; border-radius: 16px; cursor: pointer;
+    height: 44px; padding: 0 16px; border-radius: 16px; cursor: pointer;
     font: 600 14px/20px var(--font); color: var(--text);
     background: var(--tile); border: .4px solid var(--line);
   }
   .btn:hover { background: color-mix(in srgb, var(--tile) 100%, var(--text) 6%); }
   .btn.bright { background: var(--bright); color: var(--on-bright); border-color: transparent; }
   .btn.hold { user-select: none; touch-action: none; }
-  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
   /* Section label: 18 / 1.2, 400, −0.01em; switch on the left */
   .group { display: flex; flex-direction: column; }
   .group-head {
-    display: flex; align-items: center; gap: 12px; padding: 14px 10px 4px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; padding: 16px 12px 4px; cursor: pointer;
   }
   .label { flex: 1; font: 400 18px/1.2 var(--font); letter-spacing: -0.01em; color: var(--text); }
   .count { font: 400 12px/1.4 var(--font); color: var(--muted); }
 
-  /* Row, Setting: min 60, padding 10, gap 12, corner 24; switch, then words */
+  /* Row, Setting: min 56, padding 8 12, gap 12, corner 24; switch, then words */
   .list { display: flex; flex-direction: column; }
   .row {
     display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px;
-    min-height: 60px; padding: 10px; border-radius: 24px;
+    min-height: 56px; padding: 8px 12px; border-radius: 24px;
   }
   .row:hover { background: var(--hover); }
   .row-main { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
 
-  /* Pill: 26, corner 10, padding 0 10, Geist 600 12/16, tile fill + hairline */
+  /* Pill: 24, corner 12, padding 0 12, Geist 600 12/16, tile fill + hairline */
   .pill {
-    height: 26px; padding: 0 10px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    height: 24px; padding: 0 12px; border-radius: 12px; cursor: pointer; white-space: nowrap;
     font: 600 12px/16px var(--font); color: var(--muted);
     background: var(--tile); border: .4px solid var(--line);
   }
   .pill.code { background: var(--bright); color: var(--on-bright); border-color: transparent; }
   .note {
     grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px;
-    padding: 8px 0 2px 54px; font: 400 12px/1.4 var(--font); color: var(--muted);
+    padding: 8px 0 4px 52px; font: 400 12px/1.4 var(--font); color: var(--muted);
   }
   .note .how { color: var(--text); }
   .was {
-    display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 2px 0;
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 4px 0;
   }
   .was dt { color: var(--muted); }
   .was dd { margin: 0; color: var(--text); }
@@ -1042,13 +1092,13 @@ const PANEL_CSS = `
   .code { margin: 0; padding: 0; list-style: none; }
   .code a { color: var(--primary); text-decoration: none; }
   .code a:hover { text-decoration: underline; }
-  .names { margin: 2px 0 0; padding: 0; list-style: none; }
+  .names { margin: 4px 0 0; padding: 0; list-style: none; }
   .names code { font: 11px/1.5 ui-monospace, Menlo, monospace; color: var(--text); }
 
-  /* Switch 42 × 24, corner 16, hairline; knob 20, D-shaped, 2 from the side */
+  /* Switch 40 × 24, corner 12, hairline; knob 20, D-shaped, 2 from the side */
   .switch {
-    appearance: none; flex: none; margin: 0; padding: 0; width: 42px; height: 24px;
-    border-radius: 16px; background: var(--line); border: .4px solid var(--line);
+    appearance: none; flex: none; margin: 0; padding: 0; width: 40px; height: 24px;
+    border-radius: 12px; background: var(--line); border: .4px solid var(--line);
     position: relative; cursor: pointer; transition: background .18s ease;
   }
   .switch::after {
@@ -1062,13 +1112,13 @@ const PANEL_CSS = `
   .switch:focus-visible, .btn:focus-visible, .pill:focus-visible, .tabs button:focus-visible,
   .icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-  .foot { padding: 4px 10px 0; font: 400 12px/1.4 var(--font); color: var(--muted); }
+  .foot { padding: 4px 12px 0; font: 400 12px/1.4 var(--font); color: var(--muted); }
 
   /* Closed: one button bottom right */
   /* bottom centre, so it never covers a page's own corner button (Add event, Create) */
   .launcher {
     position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483647;
-    display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px 0 6px;
+    display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 4px;
     border-radius: 16px; cursor: pointer; font: 600 14px/20px var(--font); color: var(--text);
     background: var(--card); border: .4px solid var(--line); box-shadow: 0 8px 28px var(--lift);
   }

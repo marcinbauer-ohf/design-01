@@ -23,6 +23,245 @@ Tap a tag to see the values and what isn't covered yet.
 
 Popups in Home Assistant block the rest of the page. To use the switches while a popup is open, open the panel in its own window with the button next to the close button.
 
+<!-- was-now:start -->
+## What changes (was → now)
+
+Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistant's own `--ha-space-*` steps (4, 8, 12, 16, 20, 24…).
+
+### Look
+
+**Shadows** (Works now)
+
+| | Was | Now |
+|---|---|---|
+| Shadows | soft | none |
+
+**Colours** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Page (dark) | #111111 | #090909 |
+| Card (dark) | #1C1C1C | #222222 |
+| Text (dark) | #E1E1E1 | #D9D9D9 |
+| Muted text (dark) | #9B9B9B | #969696 |
+| Page (light) | #FAFAFA | #EEEBE8 |
+| Card (light) | #FFFFFF | #FBF9F6 |
+| Text (light) | #212121 | #26221E |
+| Accent | #009AC7 | #03A9F4, both modes |
+| Light that's on | its colour at 20% behind the icon | a soft tint of its colour (55% white) with a richer icon; a white light uses amber 255 170 0, not its kelvin peach |
+| Other devices that are on | their colour at 20% | the same soft tint of their kind's colour: climate, covers, media, fans, switches… |
+| Controls on a tile that's on | Home Assistant's colour (white lights: kelvin peach) | the same colour as the icon |
+| Brightness bar (white light) | flat #FFAA00 | gradient #FFC247 → #FFAA00 |
+| Warmth bar | Home Assistant's kelvin colours (peach to blue) | #FFAA00, #FFC247, warm white #FFF7EE, cool #D7E7FF |
+| Alerts (smoke, leak, unlocked, triggered…) | red at 20% | solid red #E53935 chip, white icon |
+| Tile icon at rest | its colour at 20% | solid grey chip #3A3A3A dark / #E6E6E6 light, icon in the text colour |
+| Summaries | coloured icon, no chip | grey chip, icon in its colour (dark enough to read) |
+| Badge icons with no state colour (sensors) | accent blue | the text colour |
+
+**Type** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Font | Roboto | Geist |
+| Room kept for the weather °C | 24 (Roboto's width) | 32 (Geist's °C is 27 wide and was cut off) |
+
+**Titles** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Card title (entities, history, logbook…) | 24, 400 | 18, 500, −2% |
+| Weather condition | 28 | 18 |
+| Calendar month | 24 | 18, 500 |
+| Card title place | 20 down, 16 in, 24 above the content | 16 down, 28 in (card 12 + 16), 16 above the content |
+| Card content | 16 in | 12 in |
+| Calendar title row | 12 down, 8 in | 28 tall, 12 down, title 28 in; Today and views 20 in, 12 below |
+| Section label (Summaries, Favourites…) | 16, 400, line 1.6 | 18, 400, line 1.2, −1% (16 on phones) |
+
+### Layout
+
+**Cards** (Works now)
+
+| | Was | Now |
+|---|---|---|
+| Corner | 12 | 36 |
+| Edge | 1 | 0.4 |
+
+**Tile layout** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Corner, one row | 12 | 24 |
+| Corner, with controls | 12 | 28 |
+| Icon | 36 | 40 |
+| Padding, one row | 10 sides | 8 all round (icon corner 16 + 8 = tile corner 24) |
+| Padding, with controls | 10 sides, 0 top | 16 all round |
+| Padding, with controls, inside a card or coloured section | 10 sides, 0 top | 12 all round |
+| Controls | 42 tall | 44 tall |
+| Space between controls | 12 | 12 |
+
+**Grid** (Works now)
+
+| | Was | Now |
+|---|---|---|
+| Row height | 56 | 56 (unchanged) |
+| Space between cards | 8 | 16 |
+| Space between sections | 32 across, 24 down | 16 |
+
+**Sections** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Corner | 16 | 36 |
+| Padding | 8 | 12 |
+| Space between cards inside | 8 | 12 |
+| Strip holding a section's handle and menu (edit mode) | the section's corner (a dome) | top corners 16, like the buttons in it |
+
+**Grouped favourites and summaries** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Favourites | a heading, then one card per favourite | one card, rows inside, no heading |
+| Summaries | a heading, then one card per summary | one card, rows inside, no heading |
+
+**Overview title** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Page title | none | house name, 52 bold (46 on phones) |
+| Greeting | 20 bold, the only title | 16 grey, above the house name |
+| Edit overview | Welcome message | Welcome message + House name |
+
+### Parts
+
+**Icon buttons** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Size | 48 | 40 |
+| Shape | round | corner 16 |
+| Tile icon shape | round | corner 16 |
+| Section handle and menu (edit mode) | 36 buttons, 20 icons | 40 buttons, 24 icons |
+| Icon in a row (entities card) | bare, in its state colour | 40 box, corner 16, faint fill, text colour (lights that are on keep their colour) |
+
+**Controls** (Works now)
+
+| | Was | Now |
+|---|---|---|
+| Corner | 12 | 16 |
+
+**Segments** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Height | set by the content | 44 |
+| Corner | 12 | 16 |
+| Each segment's corner | 8 | 12 |
+| Selected segment | blue | card fill |
+
+**Buttons** (Works now)
+
+| | Was | Now |
+|---|---|---|
+| Height | 40 | 44 |
+| Shape | pill | corner 16 |
+
+**Switch** (Works now)
+
+| | Was | Now |
+|---|---|---|
+| Size | 48 × 24 | 40 × 24 |
+| Knob | 18 | 20 |
+
+**Fields** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Height | 56 | 44 |
+| Shape | underlined, no corners | corner 16, 0.4 hairline |
+| Label | inside the field | above it, 12, 8 apart |
+| Focus | blue underline | blue ring |
+| Search | 40, corner 10 | 44, corner 16 |
+| Space between fields | 8 | 16 |
+| Empty warning area | 28 | 0 |
+
+### Lists and popups
+
+**Rows** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Row height | 48 | 56 |
+| Padding | 12 / 16 | 12 sides; the 56 height centres the content (8 above and below a 40 icon) |
+| Gap | 16 | 12 |
+| Corner (and hover) | 4 | 24 |
+| List inside its card | 0 | 12 in |
+| Map pictures | 48, corner 12 | 40, corner 16 |
+| Entities card rows | 40 tall, 8 apart, words 16 from the icon | 56 tall, 12 in, touching, words 12 from the icon |
+
+**Tables** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Row height | 52 / 60 / 72 | 56 |
+| Cell padding | 16 | 12 |
+| Content from the edge | 16 | 24 |
+| Line between rows | 1 | 0.4 |
+
+**Automation rows** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Corner | 12 (36 with Cards on) | 24 |
+| Height | 48 | 56 |
+| Padding | 12 | 12 |
+| Icon | bare, at the top | 40 box, corner 16, centred |
+
+**Calendar** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Lines | 1 | 0.4 |
+| Box inside the card | edge, corner 4 | none |
+| Card padding | 8 | 12 |
+| Add event from the card's corner | 24 | 16 |
+| Buttons and views | blue | neutral |
+| Arrows | 32 | 40 |
+| Title | 24 | 18 |
+| Top bar on its page | 12 in | 20 in |
+
+**Popups** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Corner | 20 | 36 |
+| Padding | 24 | 20 |
+| Header sides | 4–8 | 20 |
+| Header height | 48 | 40 |
+| Space between parts (map sheet) | 8 | 16 |
+| Map sheet corner | 16 | 36 |
+
+### Cards inside popups and settings
+
+| | Was | Now |
+|---|---|---|
+| Cards inside popups | background and edge | none |
+| Cards on settings pages | background and edge | none |
+
+## Sizes
+
+Every size and space is on the 4 px scale except the hairline (decided 2 Dec).
+
+| Size | Value |
+|---|---|
+| Control, button, field and search height | 44 (a two-row tile is 128: 16 + 40 + 12 + 44 + 16) |
+| Card, section and popup corner | 36 (tile 24 + padding 12, so corners nest) |
+| Tile corner | 24 one row, 28 with controls |
+| Icon buttons | 40 |
+| Switch | 40 × 24, knob 20 |
+| Row height | 56 |
+| Hairline | 0.4 (stays; on a 1x screen it can show as a faint full pixel or disappear) |
+<!-- was-now:end -->
+
 ## Install
 
 1. In HACS, open the menu → **Custom repositories**, add this repository's URL with the type **Dashboard**, and install **Design 01**.

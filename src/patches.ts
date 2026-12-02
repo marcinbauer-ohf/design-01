@@ -9,6 +9,8 @@
  * needs these settings built in.
  */
 
+import { WARMTH_BAR } from "./tones";
+
 const TILE_CORNER =
   "var(--ha-tile-border-radius, var(--ha-card-border-radius, var(--ha-border-radius-lg)))";
 const TILE_CORNER_TALL = `var(--ha-tile-border-radius-tall, ${TILE_CORNER})`;
@@ -29,6 +31,10 @@ const sectionContainer = `
   .section-container.has-background {
     padding: var(--ha-section-padding, var(--ha-space-2));
     --ha-section-inner-gap: var(--ha-section-background-gap);
+    /* a tile inside a card pads 12, not 16 (Matt, 2 Dec): a two-row tile is
+       124 here, so 16 would leave 6 between head and control */
+    --ha-tile-head-padding-tall: var(--ha-tile-head-padding-tall-in-card);
+    --ha-tile-features-padding: var(--ha-tile-features-padding-in-card);
   }
   .section-container.align-background {
     margin-top: var(--ha-section-padding, var(--ha-space-2));
@@ -91,10 +97,82 @@ export const PATCHES: Record<string, string> = {
     ha-card:has(ha-tile-container[d01-tall]) {
       border-radius: ${TILE_CORNER_TALL};
     }
+    /* a device that's on is a soft tint of its colour with a
+       richer icon; its controls take the same colour; an alert is solid red */
+    :host([d01~="colours"][d01-tone="on"]) ha-card {
+      --tile-color: var(--d01-rgb) !important;
+      --ha-tile-icon-fill: var(--d01-soft);
+      --ha-tile-icon-glyph: var(--d01-ink);
+    }
+    :host([d01~="colours"][d01-tone="alert"]) ha-card {
+      --ha-tile-icon-fill: #e53935;
+      --ha-tile-icon-glyph: #ffffff;
+    }
   `,
-  "ha-tile-icon": `
+  /* badges without a state colour of their own were the accent blue */
+  "hui-entity-badge": `
+    :host([d01~="colours"]) ha-badge.active {
+      --badge-color: var(--primary-text-color);
+    }
+  `,
+  /* a slider's fill can be a gradient (the brightness bar) */
+  "ha-control-slider": `
+    .slider .slider-track-bar {
+      background-image: var(--ha-control-slider-fill-image, none);
+    }
+  `,
+  "hui-light-brightness-card-feature": `
+    :host([d01~="colours"]) ha-control-slider {
+      --ha-control-slider-fill-image: var(--d01-bar, none);
+    }
+  `,
+  /* the warmth bar: the brightness amber at the warm end */
+  "hui-light-color-temp-card-feature": `
+    :host([d01~="colours"]) ha-control-slider {
+      --control-slider-background: linear-gradient(to right, ${WARMTH_BAR});
+    }
+    :host([d01~="colours"]) ha-control-slider:dir(rtl) {
+      --control-slider-background: linear-gradient(to left, ${WARMTH_BAR});
+    }
+  `,
+  "hui-home-summary-card": `
+    :host([d01~="colours"]) ha-card {
+      --ha-tile-icon-glyph: var(--d01-sum-ink, var(--primary-text-color));
+    }
+    :host([d01~="colours"]) ha-card.alert {
+      --ha-tile-icon-fill: #e53935;
+      --ha-tile-icon-glyph: #ffffff;
+    }
+  `,  "ha-tile-icon": `
     :host {
       --tile-icon-size: var(--ha-tile-icon-size, 36px);
+    }
+    /* Figma Icon button: a solid box (grey at rest, the light's colour when
+       on, red for an alert) with its own glyph colour */
+    .container.background {
+      isolation: isolate;
+    }
+    .container.background::before {
+      background-color: var(--ha-tile-icon-fill, var(--tile-icon-color));
+      opacity: var(--ha-tile-icon-fill-opacity, var(--tile-icon-opacity));
+      z-index: -1;
+    }
+    .container ::slotted([slot="icon"]),
+    .container ha-icon,
+    .container ha-svg-icon {
+      color: var(--ha-tile-icon-glyph, var(--tile-icon-color));
+    }
+    /* icons you can't tap (summaries) get the same box: Figma Summary tile */
+    :host([d01~="colours"]) .container:not(.background):not(:has(img)) {
+      isolation: isolate;
+    }
+    :host([d01~="colours"]) .container:not(.background):not(:has(img))::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--ha-tile-icon-fill);
+      opacity: var(--ha-tile-icon-fill-opacity);
+      z-index: -1;
     }
   `,
   "hui-card-features": `
@@ -130,6 +208,100 @@ export const PATCHES: Record<string, string> = {
   `,
 
   /* calendar: the floating Add event button nests in the card's corner */
+  /* card titles: Home Assistant only has a setting for the size */
+  "ha-card": `
+    .card-header,
+    :host ::slotted(.card-header) {
+      font-weight: var(--ha-card-title-font-weight, var(--ha-font-weight-normal));
+      line-height: var(--ha-card-title-line-height, var(--ha-line-height-condensed));
+      letter-spacing: var(--ha-card-title-letter-spacing, -0.012em);
+    }
+    /* Figma Favourites card (View=Board): card padding 14 on top, 10 at the
+       sides; title row 28 tall and 18 in, so the title starts 28 in; 10 above
+       the rows. On the 4 px scale: card 12 + title row inset 16 = 28 in;
+       16 above and below the 19.8 line = 52 to the rows */
+    :host([d01~="titles"]) .card-header,
+    :host([d01~="titles"]) ::slotted(.card-header) {
+      padding: var(--ha-space-4, 16px) calc(var(--ha-space-3, 12px) + var(--ha-space-4, 16px)) var(--ha-space-4, 16px);
+    }
+  `,
+  /* a card of rows: rows 10 in from the card, title lined up with the icons */
+  "hui-entities-card": `
+    :host([d01~="titles"]) .card-content {
+      padding: var(--ha-space-3, 12px);
+    }
+    :host([d01~="titles"]) .card-header + .card-content,
+    :host([d01~="titles"]) .card-header ~ #states {
+      padding-top: 0;
+      margin-top: 0;
+    }
+    #states > div {
+      padding: var(--ha-entity-row-padding, 0px);
+      min-height: var(--ha-entity-row-min-height, auto);
+      display: var(--ha-entity-row-display, block);
+      flex-direction: column;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  `,
+  /* Figma Icon button › State=Opens on rows: tapping the row opens its popup */
+  "state-badge": `
+    @container style(--ha-state-badge-ink: text) {
+      ha-state-icon:not([data-domain="light"][data-state="on"]) {
+        color: var(--primary-text-color) !important;
+        filter: none !important;
+      }
+    }
+  `,
+  /* Figma Row › Head: 12 between the icon and the words */
+  "hui-generic-entity-row": `
+    :host([d01~="icons"]) state-badge:not(.has-image):not(.has-media-image) {
+      border-radius: var(--ha-icon-button-border-radius, 50%);
+      background: var(--ha-icon-opens-fill);
+      --ha-state-badge-ink: text;
+    }
+    .info {
+      padding-left: var(--ha-entity-row-info-gap, 16px);
+      padding-inline-start: var(--ha-entity-row-info-gap, 16px);
+    }
+  `,
+  "hui-history-graph-card": `
+    /* the chevron makes the row 24, so 16 + 24 + 12 = 52 like any title */
+    :host([d01~="titles"]) .card-header {
+      padding: var(--ha-space-4, 16px) calc(var(--ha-space-3, 12px) + var(--ha-space-4, 16px)) var(--ha-space-3, 12px);
+      align-items: center;
+    }
+    :host([d01~="titles"]) .content {
+      padding: var(--ha-space-3, 12px);
+    }
+    :host([d01~="titles"]) .content.has-header {
+      padding-top: 0;
+    }
+  `,
+  /* Figma Weather › Condition: 18 / 1.2, 400, −1% */
+  "hui-weather-forecast-card": `
+    /* the °C floats beside the number in 24 kept for Roboto; Geist's °C is
+       27 wide, so its edge was cut off. Keep 32 while Type is on */
+    :host([d01~="type"]) .temp-attribute .temp {
+      margin-right: var(--ha-space-8, 32px);
+    }
+    :host([d01~="titles"]) .state {
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+  `,
+  /* Figma Section label: 18 / 1.2, 400, −1%; 16 on phones */
+  "hui-heading-card": `
+    .content:not(.subtitle) {
+      letter-spacing: var(--ha-heading-card-title-letter-spacing, 0.1px);
+    }
+    @media (max-width: 600px) {
+      :host([d01~="titles"]) .content:not(.subtitle) {
+        font-size: 16px;
+      }
+    }
+  `,
   "ha-full-calendar": `
     ha-button[slot="fab"]:not(.below) {
       bottom: var(--ha-fab-offset, var(--ha-fab-inset, var(--ha-space-4)));
@@ -148,7 +320,8 @@ export const PATCHES: Record<string, string> = {
       --wa-color-neutral-fill-quiet: var(--ha-color-form-background);
       --wa-color-neutral-on-quiet: var(--primary-text-color);
     }
-    :host([d01~="calendar"]) h1 {
+    :host([d01~="calendar"]) h1,
+    :host([d01~="titles"]) h1 {
       font-size: 18px;
       font-weight: 500;
       line-height: 1.1;
@@ -162,6 +335,26 @@ export const PATCHES: Record<string, string> = {
     .ha-fc-table-header > * > *,
     .ha-fc-table-header > * > * > * {
       border-left-width: var(--ha-calendar-line-width, 1px);
+    }
+    :host([narrow]) .header {
+      padding-inline: var(--ha-calendar-header-inline, 8px);
+      padding-bottom: var(--ha-calendar-header-bottom, 8px);
+    }
+    .header > .controls:first-child {
+      padding-inline-start: var(--ha-calendar-title-inset, 0px);
+      padding-inline-end: var(--ha-calendar-title-inset-end, 0px);
+      height: var(--ha-calendar-title-row-height, auto);
+      box-sizing: border-box;
+    }
+    .header > .controls.buttons {
+      padding-inline: var(--ha-calendar-buttons-inset, 0px);
+      box-sizing: border-box;
+    }
+    .header > .controls:first-child h1 {
+      margin-block: var(--ha-calendar-title-margin, 0.67em);
+    }
+    .header > .controls.buttons {
+      margin-top: var(--ha-calendar-row-gap, 0px);
     }
     ha-button.below[slot="fab"] {
       margin-bottom: var(--ha-fab-offset, 0px);
@@ -187,6 +380,22 @@ export const PATCHES: Record<string, string> = {
     ha-full-calendar {
       --ha-fab-offset: calc(var(--ha-fab-inset) - var(--ha-calendar-card-padding, 8px));
     }
+    /* Figma Card: 14 on top, title row 10 in, 10 to the next row */
+    :host([d01~="titles"]) ha-card {
+      padding-top: var(--ha-space-3, 12px);
+    }
+    :host([d01~="titles"]) ha-full-calendar {
+      --ha-calendar-header-inline: 0px;
+      --ha-calendar-header-bottom: var(--ha-space-3, 12px);
+      /* the title row of a card of rows: 28 tall, title 18 in (28 from the
+         card edge); the arrows' glyphs end 28 from the right edge too */
+      --ha-calendar-title-row-height: 28px;
+      --ha-calendar-title-inset: var(--ha-space-4, 16px);
+      --ha-calendar-title-inset-end: calc(var(--ha-space-4, 16px) - (var(--ha-icon-button-size, 32px) - 24px) / 2);
+      --ha-calendar-buttons-inset: var(--ha-space-2, 8px);
+      --ha-calendar-title-margin: 0px;
+      --ha-calendar-row-gap: var(--ha-space-3, 12px);
+    }
   `,
 
   /* coloured sections */
@@ -196,6 +405,49 @@ export const PATCHES: Record<string, string> = {
     :host {
       --row-gap: var(--ha-section-inner-gap, var(--ha-section-grid-row-gap, 8px));
       --column-gap: var(--ha-section-inner-gap, var(--ha-section-grid-column-gap, 8px));
+    }
+    /* Figma Favourites card / Summaries card: one card, padding 10, corner 34,
+       rows inside without a fill of their own; no title */
+    :host([d01~="groupHome"][d01-group]) {
+      background: var(--ha-card-background, var(--card-background-color));
+      border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color));
+      border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
+      padding: var(--ha-space-3, 12px);
+      --column-gap: 0px;
+      --ha-tile-head-padding-tall: var(--ha-tile-head-padding-tall-in-card);
+      --ha-tile-features-padding: var(--ha-tile-features-padding-in-card);
+    }
+    :host([d01~="groupHome"][d01-group]) .card {
+      --ha-card-background: transparent;
+      --ha-card-border-width: 0px;
+      --ha-card-box-shadow: none;
+    }
+    :host([d01~="groupHome"][d01-group="favourites"]) {
+      --row-gap: var(--ha-space-6, 24px);
+    }
+    :host([d01~="groupHome"][d01-group="summaries"]) {
+      --row-gap: 0px;
+    }
+    :host([d01~="groupHome"][d01-group]) .card:has(hui-heading-card) {
+      display: none;
+    }
+  `,
+
+  /* a section's handle and menu in edit mode: the strip took the section's
+     corner (34 on a 36-tall strip = a dome). With the rules it's two icon
+     buttons, so its top corners are the icon button's (16) and the buttons
+     are the rule's 40 */
+  "hui-section-edit-mode": `
+    :host([d01~="sections"]) .section-actions {
+      border-radius: var(--ha-icon-button-border-radius, 16px) var(--ha-icon-button-border-radius, 16px) 0 0;
+    }
+    :host([d01~="icons"]) .section-actions {
+      height: var(--ha-icon-button-size, 36px);
+      --ha-icon-button-size: var(--ha-section-actions-button-size, 36px);
+      --mdc-icon-size: var(--ha-section-actions-icon-size, 20px);
+    }
+    :host([d01~="icons"]) .handle {
+      padding: var(--ha-space-2, 8px);
     }
   `,
 

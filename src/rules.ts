@@ -7,6 +7,8 @@ export interface DesignRule {
   vars: Record<string, string>;
   misses?: string;
   font?: boolean;
+  /** starts off for everyone (experiments) */
+  off?: boolean;
   /** extra variables per colour mode */
   dark?: Record<string, string>;
   light?: Record<string, string>;
@@ -16,13 +18,13 @@ export const RULES: DesignRule[] = [
   {
     key: "cards",
     name: "Cards",
-    rule: "Corner 34, hairline edge 0.4",
+    rule: "Corner 36, hairline edge 0.4",
     vars: {
-      "--ha-card-border-radius": "34px",
+      "--ha-card-border-radius": "36px",
       "--ha-card-border-width": "0.4px",
     },
     misses:
-      "Card padding 10 is fixed in each card. Tiles keep the card corner unless Tile layout is on.",
+      "Card padding is fixed in each card (the Titles switch sets it to 12 for the cards it covers). Tiles keep the card corner unless Tile layout is on.",
   },
   {
     key: "icons",
@@ -32,30 +34,40 @@ export const RULES: DesignRule[] = [
       "--ha-icon-button-size": "40px",
       "--ha-icon-button-border-radius": "16px",
       "--ha-tile-icon-border-radius": "16px",
+      // a section's handle and menu in edit mode: 40 buttons, 24 icons
+      "--ha-section-actions-button-size": "40px",
+      "--ha-section-actions-icon-size": "24px",
     },
+    // Figma Icon button › State=Opens: the faint fill, glyph in the text colour
+    dark: { "--ha-icon-opens-fill": "rgba(255, 255, 255, 0.08)" },
+    light: { "--ha-icon-opens-fill": "rgba(38, 34, 30, 0.06)" },
     misses:
-      "54 components set their own icon button size. Tile icons follow Tile layout.",
+      "54 components set their own icon button size. Tile icons follow Tile layout. Icons in entity rows get the Opens look (faint fill, text-colour glyph) through new code; a light that is on keeps its colour.",
   },
   {
     key: "tiles",
     name: "Tile layout",
-    rule: "One row: corner 24, padding 10, icon 40. With controls: corner 28, padding 18, head at the top, controls 46 tall and 14 apart",
+    rule: "One row: corner 24, padding 8 all round, icon 40. With controls: corner 28, padding 16 (12 inside a card or coloured section), head at the top, controls 44 tall and 12 apart",
     vars: {
       "--ha-tile-border-radius": "24px",
       "--ha-tile-border-radius-tall": "28px",
       "--ha-tile-icon-size": "40px",
-      "--ha-tile-head-padding": "0 10px",
-      "--ha-tile-head-padding-tall": "18px 18px 0",
-      "--ha-tile-head-height-tall": "54px",
+      // one row: 8 all round (56 = 8 + 40 + 8), so corner 24 = icon corner 16 + 8
+      "--ha-tile-head-padding": "0 var(--ha-space-2, 8px)",
+      "--ha-tile-head-padding-tall": "var(--ha-space-4, 16px) var(--ha-space-4, 16px) 0",
+      "--ha-tile-head-height-tall": "calc(40px + var(--ha-space-3, 12px))",
       "--ha-tile-head-align": "flex-start",
       "--ha-tile-head-grow": "0",
       "--ha-tile-head-min-height": "0px",
-      "--ha-tile-features-padding": "0 18px 18px",
-      "--ha-card-feature-gap": "14px",
-      "--ha-card-feature-height": "46px",
+      "--ha-tile-features-padding": "0 var(--ha-space-4, 16px) var(--ha-space-4, 16px)",
+      // inside a card or coloured section: 12 all round
+      "--ha-tile-head-padding-tall-in-card": "var(--ha-space-3, 12px) var(--ha-space-3, 12px) 0",
+      "--ha-tile-features-padding-in-card": "0 var(--ha-space-3, 12px) var(--ha-space-3, 12px)",
+      "--ha-card-feature-gap": "var(--ha-space-3, 12px)",
+      "--ha-card-feature-height": "44px",
     },
     misses:
-      "Uses new tokens added in this lab only: --ha-tile-border-radius(-tall), --ha-tile-icon-size, --ha-tile-head-padding(-tall), --ha-tile-head-height-tall (head 40 + 14 gap, gives way when the tile is shorter so the padding stays 18 all round), --ha-tile-head-align, --ha-tile-head-grow, --ha-tile-head-min-height, --ha-tile-features-padding, --ha-card-feature-height.",
+      "Uses new tokens added in this lab only: --ha-tile-border-radius(-tall), --ha-tile-icon-size, --ha-tile-head-padding(-tall), --ha-tile-head-height-tall (head 40 + 12 gap, gives way when the tile is shorter so the padding stays 16 all round), --ha-tile-head-align, --ha-tile-head-grow, --ha-tile-head-min-height, --ha-tile-features-padding, --ha-card-feature-height.",
   },
   {
     key: "controls",
@@ -70,23 +82,23 @@ export const RULES: DesignRule[] = [
   {
     key: "grid",
     name: "Grid",
-    rule: "Rows 60, gaps 16",
+    rule: "Rows 56 (Home Assistant's own), gaps 16",
     vars: {
-      "--ha-section-grid-row-height": "60px",
-      "--ha-section-grid-row-gap": "16px",
-      "--ha-section-grid-column-gap": "16px",
-      "--ha-view-sections-column-gap": "16px",
-      "--ha-view-sections-row-gap": "16px",
+      "--ha-section-grid-row-height": "56px",
+      "--ha-section-grid-row-gap": "var(--ha-space-4, 16px)",
+      "--ha-section-grid-column-gap": "var(--ha-space-4, 16px)",
+      "--ha-view-sections-column-gap": "var(--ha-space-4, 16px)",
+      "--ha-view-sections-row-gap": "var(--ha-space-4, 16px)",
     },
   },
   {
     key: "sections",
     name: "Sections",
-    rule: "A coloured section is a card: corner 34, padding 10, cards 10 apart",
+    rule: "A coloured section is a card: corner 36, padding 12, cards 12 apart",
     vars: {
-      "--ha-section-border-radius": "34px",
-      "--ha-section-padding": "10px",
-      "--ha-section-background-gap": "10px",
+      "--ha-section-border-radius": "36px",
+      "--ha-section-padding": "var(--ha-space-3, 12px)",
+      "--ha-section-background-gap": "var(--ha-space-3, 12px)",
     },
     misses:
       "Uses new tokens added in this lab only: --ha-section-padding, --ha-section-background-gap. The colour stays the one picked for the section.",
@@ -106,11 +118,11 @@ export const RULES: DesignRule[] = [
   {
     key: "segments",
     name: "Segments",
-    rule: "46 tall, corner 16, 4 padding, each segment corner 12",
+    rule: "44 tall, corner 16, 4 padding, each segment corner 12",
     vars: {
-      "--ha-segments-height": "46px",
+      "--ha-segments-height": "44px",
       "--ha-segments-border-radius": "16px",
-      "--ha-segments-padding": "4px",
+      "--ha-segments-padding": "var(--ha-space-1, 4px)",
     },
     misses:
       "Uses new tokens added in this lab only (map page so far): --ha-segments-height, --ha-segments-border-radius, --ha-segments-padding.",
@@ -118,19 +130,26 @@ export const RULES: DesignRule[] = [
   {
     key: "rows",
     name: "Rows",
-    rule: "Corner 24, padding 10, gap 10, picture 40 with corner 16",
+    rule: "Rows 56 tall (8 above and below a 40 icon, 12 at the sides), corner 24, gap 12, picture 40 with corner 16",
     vars: {
       "--ha-list-row-border-radius": "24px",
-      "--ha-list-row-padding": "10px",
-      "--ha-list-row-gap": "10px",
+      "--ha-list-row-padding": "var(--ha-space-3, 12px)",
+      "--ha-list-row-gap": "var(--ha-space-3, 12px)",
       "--ha-list-avatar-size": "40px",
       "--ha-list-avatar-border-radius": "16px",
-      // every list (settings, popups): 10 inside its card, rows 60 with 10 padding
-      "--ha-list-padding": "10px",
-      "--ha-row-item-min-height": "60px",
-      "--ha-row-item-padding-block": "10px",
-      "--ha-row-item-padding-inline": "10px",
-      "--ha-row-item-gap": "10px",
+      // every list (settings, popups): 12 inside its card, rows 56 (8 + 40 + 8)
+      "--ha-list-padding": "var(--ha-space-3, 12px)",
+      "--ha-row-item-min-height": "56px",
+      // 4 above and below, so two-line rows (42 of text) still come out 56
+      "--ha-row-item-padding-block": "var(--ha-space-1, 4px)",
+      "--ha-row-item-padding-inline": "var(--ha-space-3, 12px)",
+      "--ha-row-item-gap": "var(--ha-space-3, 12px)",
+      // entities card rows: 56 tall (8 + 40 + 8), touching, icon 12 from the words
+      "--ha-entity-row-padding": "var(--ha-space-2, 8px) var(--ha-space-3, 12px)",
+      "--ha-entity-row-min-height": "56px",
+      "--ha-entity-row-display": "flex",
+      "--entities-card-row-gap": "0px",
+      "--ha-entity-row-info-gap": "var(--ha-space-3, 12px)",
     },
     misses:
       "Uses new tokens added in this lab only (map page so far): --ha-list-row-border-radius, --ha-list-row-padding, --ha-list-row-gap, --ha-list-avatar-size, --ha-list-avatar-border-radius.",
@@ -138,11 +157,11 @@ export const RULES: DesignRule[] = [
   {
     key: "tables",
     name: "Tables",
-    rule: "Rows 60, content 20 in, cells 10 each side, hairline 0.4 between rows (corners unchanged)",
+    rule: "Rows 56, content 24 in, cells 12 each side, hairline 0.4 between rows (corners unchanged)",
     vars: {
-      "--ha-table-row-height": "60px",
-      "--ha-table-cell-padding": "10px",
-      "--ha-table-inset": "10px",
+      "--ha-table-row-height": "56px",
+      "--ha-table-cell-padding": "var(--ha-space-3, 12px)",
+      "--ha-table-inset": "var(--ha-space-3, 12px)",
       "--data-table-row-border-width": "0.4px",
     },
     misses:
@@ -151,12 +170,12 @@ export const RULES: DesignRule[] = [
   {
     key: "automationRows",
     name: "Automation rows",
-    rule: "Figma Row: corner 24, 60 tall, padding 10, icon in a 40 box (corner 16), 10 to the title",
+    rule: "Figma Row: corner 24, 56 tall, padding 12, icon in a 40 box (corner 16), 12 to the title",
     vars: {
       "--ha-automation-row-border-radius": "24px",
-      "--ha-automation-row-min-height": "60px",
-      "--ha-automation-row-padding": "10px",
-      "--ha-automation-row-gap": "10px",
+      "--ha-automation-row-min-height": "56px",
+      "--ha-automation-row-padding": "var(--ha-space-3, 12px)",
+      "--ha-automation-row-gap": "var(--ha-space-3, 12px)",
       "--ha-automation-row-align": "center",
       "--ha-automation-row-icon-offset": "0px",
       "--ha-automation-row-icon-box": "40px",
@@ -170,13 +189,13 @@ export const RULES: DesignRule[] = [
   {
     key: "calendar",
     name: "Calendar",
-    rule: "On its page a table: no card, 0.4 lines, top bar 20 in. As a card: padding 10, Add event 18 from the corner (34 − 16)",
+    rule: "On its page a table: no card, 0.4 lines, top bar 20 in. As a card: padding 12, Add event 16 from the corner",
     vars: {
       "--ha-calendar-line-width": "0.4px",
       "--ha-calendar-frame-width": "0px",
-      "--ha-calendar-inset": "20px",
-      "--ha-calendar-card-padding": "10px",
-      "--ha-fab-inset": "18px",
+      "--ha-calendar-inset": "var(--ha-space-5, 20px)",
+      "--ha-calendar-card-padding": "var(--ha-space-3, 12px)",
+      "--ha-fab-inset": "var(--ha-space-4, 16px)",
     },
     misses:
       "Uses new tokens: --ha-calendar-line-width, --ha-calendar-inset, --ha-calendar-card-padding, --ha-fab-inset. The week and list views keep their own lines.",
@@ -184,16 +203,16 @@ export const RULES: DesignRule[] = [
   {
     key: "popups",
     name: "Popups",
-    rule: "Corner 34, padding 20, gap 14",
+    rule: "Corner 36, padding 20, gap 16",
     vars: {
-      "--ha-dialog-border-radius": "34px",
-      "--ha-bottom-sheet-border-radius": "34px",
-      "--dialog-content-padding": "20px",
-      "--ha-sheet-border-radius": "34px",
-      "--ha-sheet-padding": "20px",
-      "--ha-sheet-gap": "14px",
-      "--ha-dialog-header-padding": "20px 20px 0",
-      "--ha-dialog-header-content-padding": "4px 0 4px 10px",
+      "--ha-dialog-border-radius": "36px",
+      "--ha-bottom-sheet-border-radius": "36px",
+      "--dialog-content-padding": "var(--ha-space-5, 20px)",
+      "--ha-sheet-border-radius": "36px",
+      "--ha-sheet-padding": "var(--ha-space-5, 20px)",
+      "--ha-sheet-gap": "var(--ha-space-4, 16px)",
+      "--ha-dialog-header-padding": "var(--ha-space-5, 20px) var(--ha-space-5, 20px) 0",
+      "--ha-dialog-header-content-padding": "var(--ha-space-1, 4px) 0 var(--ha-space-1, 4px) var(--ha-space-3, 12px)",
       "--ha-dialog-header-min-height": "40px",
     },
     misses:
@@ -202,20 +221,20 @@ export const RULES: DesignRule[] = [
   {
     key: "buttons",
     name: "Buttons",
-    rule: "46 tall, corner 16, padding 0 16",
+    rule: "44 tall, corner 16, padding 0 16",
     vars: {
-      "--ha-button-height": "46px",
+      "--ha-button-height": "44px",
       "--ha-button-border-radius": "16px",
     },
     misses:
-      "The bright fill only once the action can go ahead is behaviour, not a theme setting. Every button size becomes 46.",
+      "The bright fill only once the action can go ahead is behaviour, not a theme setting. Every button size becomes 44.",
   },
   {
     key: "switch",
     name: "Switch",
-    rule: "42 × 24, knob 20",
+    rule: "40 × 24, knob 20",
     vars: {
-      "--ha-switch-width": "42px",
+      "--ha-switch-width": "40px",
       "--ha-switch-size": "24px",
       "--ha-switch-thumb-size": "20px",
     },
@@ -225,18 +244,18 @@ export const RULES: DesignRule[] = [
   {
     key: "inputs",
     name: "Fields",
-    rule: "Figma Input: label above (12, muted, 8 gap), field 46, corner 16, hairline, text 16 centred; focus blue ring, error red edge",
+    rule: "Figma Input: label above (12, muted, 8 gap), field 44, corner 16, hairline, text 16 centred; focus blue ring, error red edge",
     vars: {
-      "--wa-form-control-height": "46px",
+      "--wa-form-control-height": "44px",
       "--wa-form-control-border-radius": "16px",
-      "--ha-input-search-height": "46px",
+      "--ha-input-search-height": "44px",
       "--ha-input-search-border-radius": "16px",
-      "--ha-input-height": "46px",
+      "--ha-input-height": "44px",
       "--ha-input-border-radius": "16px",
       "--ha-input-border": "0.4px solid var(--divider-color)",
       "--ha-input-background": "var(--ha-color-form-background)",
       // fields 14 apart (popup gap); an empty hint takes no room
-      "--ha-form-field-gap": "14px",
+      "--ha-form-field-gap": "var(--ha-space-4, 16px)",
       "--ha-input-hint-min-height": "0px",
       "--ha-input-padding-bottom": "0px",
       "--ha-input-underline-height": "0px",
@@ -246,7 +265,7 @@ export const RULES: DesignRule[] = [
       "--ha-input-label-position": "static",
       "--ha-input-label-top": "0px",
       "--ha-input-label-raised-top": "0px",
-      "--ha-input-label-gap": "8px",
+      "--ha-input-label-gap": "var(--ha-space-2, 8px)",
       "--ha-input-label-font-size": "12px",
       "--ha-input-label-focus-color": "var(--secondary-text-color)",
       "--ha-input-value-offset": "0px",
@@ -259,12 +278,16 @@ export const RULES: DesignRule[] = [
   {
     key: "colours",
     name: "Colours",
-    rule: "Page, card and text colours; #03A9F4 the one accent in both modes",
+    rule: "Page, card and text colours; #03A9F4 the one accent; icon chips: grey at rest, a soft tint of the device's colour with a richer icon while on, red for alerts",
     vars: {
       "--primary-color": "#03a9f4",
       "--ha-color-primary-40": "#03a9f4",
       "--ha-color-primary-50": "#03a9f4",
       "--rgb-primary-color": "3, 169, 244",
+      // tile icons: Figma Icon button › Rest = solid grey box, glyph in the text colour
+      "--ha-tile-icon-fill": "var(--ha-icon-rest-fill)",
+      "--ha-tile-icon-glyph": "var(--primary-text-color)",
+      "--ha-tile-icon-fill-opacity": "1",
     },
     dark: {
       "--primary-background-color": "#090909",
@@ -275,6 +298,12 @@ export const RULES: DesignRule[] = [
       "--primary-text-color": "#d9d9d9",
       "--secondary-text-color": "#969696",
       "--divider-color": "rgba(255, 255, 255, 0.14)",
+      // Figma color/text/danger, color/bg/icon
+      "--error-color": "#ff7777",
+      "--ha-color-danger-text": "#ff7777",
+      "--ha-icon-rest-fill": "#3a3a3a",
+      "--state-icon-color": "#d9d9d9",
+      "--state-inactive-color": "#969696",
     },
     light: {
       "--primary-background-color": "#eeebe8",
@@ -285,9 +314,14 @@ export const RULES: DesignRule[] = [
       "--primary-text-color": "#26221e",
       "--secondary-text-color": "#6a625a",
       "--divider-color": "rgba(38, 34, 30, 0.12)",
+      "--error-color": "#b42a2a",
+      "--ha-color-danger-text": "#b42a2a",
+      "--ha-icon-rest-fill": "#e6e6e6",
+      "--state-icon-color": "#26221e",
+      "--state-inactive-color": "#6a625a",
     },
     misses:
-      "The greyer title colour for names (light mode) has no single theme setting.",
+      "The greyer title colour for names (light mode) has no single theme setting. The icon chip needs code: --ha-tile-icon-fill, --ha-tile-icon-glyph, --ha-tile-icon-fill-opacity, plus a tint and ink for each device's colour (tones.ts).",
   },
   {
     key: "type",
@@ -300,6 +334,39 @@ export const RULES: DesignRule[] = [
     misses:
       "The page font was fixed to Roboto in the HTML template, so dialogs and anything else that inherits it stayed Roboto. The lab's template now reads --ha-font-family-body (a code change).",
     font: true,
+  },
+  {
+    key: "titles",
+    name: "Titles",
+    rule: "Card titles 18 / 1.1, 500, −2%; section labels and weather condition 18 / 1.2, 400, −1% (labels 16 on phones)",
+    vars: {
+      "--ha-card-header-font-size": "18px",
+      "--ha-heading-card-title-font-size": "18px",
+      "--ha-heading-card-title-font-weight": "400",
+      "--ha-heading-card-title-line-height": "1.2",
+      "--ha-heading-card-title-letter-spacing": "-0.01em",
+      "--ha-card-title-font-weight": "500",
+      "--ha-card-title-line-height": "1.1",
+      "--ha-card-title-letter-spacing": "-0.02em",
+    },
+    misses:
+      "Card titles: only the size has a setting today (--ha-card-header-font-size). Section labels (heading cards) have settings for size, weight and line height. Uses new tokens: --ha-card-title-font-weight, --ha-card-title-line-height, --ha-card-title-letter-spacing, --ha-heading-card-title-letter-spacing. The weather and calendar cards draw their own titles.",
+  },
+  {
+    key: "groupHome",
+    name: "Grouped favourites and summaries",
+    rule: "Overview: favourites in one card, summaries in one card; padding 12, rows without their own fill, no title",
+    vars: {},
+    misses:
+      "The overview strategy puts each favourite and summary in its own card under a heading. Figma's Home page draws them as one Favourites card and one Summaries card.",
+  },
+  {
+    key: "homeTitle",
+    name: "Overview title",
+    rule: "Greeting 16 grey, then the house name 52 / 1.05, 700, −5.5% (46 on phones), 6 apart",
+    vars: {},
+    misses:
+      "Overview has no page title. Edit overview › Personalize gets a House name switch next to Welcome message.",
   },
 ];
 
@@ -327,9 +394,27 @@ export const GROUPS: { key: GroupKey; name: string }[] = [
 export const INFO: Record<string, RuleInfo> = {
   colours: {
     group: "look",
-    changes: "Page, card and text colours; one blue",
-    works: true,
-    todo: "Not covered yet: the greyer colour for names in light mode.",
+    changes: "Page, card, text and state colours; one blue",
+    works: false,
+    todo: "Page and text colours are settings Home Assistant has. The icon chip (grey at rest, a soft tint of the device's colour when on) needs code. Not covered yet: the greyer colour for names in light mode.",
+  },
+  titles: {
+    group: "look",
+    changes: "Card titles and section labels: size and place",
+    works: false,
+    todo: "Card titles only have a setting for size; section labels have all but letter spacing. The weather and calendar cards draw their own titles.",
+  },
+  groupHome: {
+    group: "layout",
+    changes: "Overview: favourites in one card, summaries in one card",
+    works: false,
+    todo: "The overview builds each favourite and summary as its own card under a heading.",
+  },
+  homeTitle: {
+    group: "layout",
+    changes: "Overview: house name as the page title, greeting above",
+    works: false,
+    todo: "Overview has no page title, and Edit overview has no House name switch.",
   },
   type: {
     group: "look",
@@ -368,9 +453,9 @@ export const INFO: Record<string, RuleInfo> = {
   },
   icons: {
     group: "parts",
-    changes: "Size, corners",
-    works: true,
-    todo: "Not covered yet: 54 parts set their own icon button size.",
+    changes: "Size, corners; row icons in a faint box",
+    works: false,
+    todo: "Size and corners are settings Home Assistant has. The box behind icons in rows (entities card) needs code. Not covered yet: 54 parts set their own icon button size.",
   },
   controls: {
     group: "parts",
