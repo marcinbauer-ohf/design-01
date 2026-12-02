@@ -157,6 +157,19 @@ export const PATCHES: Record<string, string> = {
       border-radius: var(--ha-tile-border-radius-tall);
     }
   `,
+  /* the coloured icons on the Settings page were fixed circles: give them
+     the icon button's shape */
+  "ha-config-navigation-list": `
+    :host([d01~="icons"]) .icon-background {
+      border-radius: var(--ha-icon-button-border-radius, var(--ha-border-radius-circle));
+    }
+  `,
+  /* the small coloured app icons in pickers (32 box): corner 12 */
+  "ha-combo-box-item": `
+    :host([d01~="icons"]) ::slotted(ha-app-icon.colored) {
+      border-radius: var(--ha-border-radius-lg, 12px);
+    }
+  `,
   "ha-tile-icon": `
     :host {
       --tile-icon-size: var(--ha-tile-icon-size, 36px);

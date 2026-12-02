@@ -142,6 +142,7 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 | Size | 48 | 40 |
 | Shape | round | corner 16 |
 | Tile icon shape | round | corner 16 |
+| Settings page icons (coloured) | round | corner 16 |
 | Section handle and menu (edit mode) | 36 buttons, 20 icons | 40 buttons, 24 icons |
 | Icon in a row (entities card) | bare, in its state colour | 40 box, corner 16, faint fill, text colour (lights that are on keep their colour) |
 
