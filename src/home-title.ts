@@ -154,8 +154,8 @@ class HomeTitle extends HTMLElement {
           }
           @media (max-width: 600px) {
             h1 {
-              font-size: 46px;
-              line-height: 0.92;
+              font-size: 36px;
+              line-height: 1;
             }
           }
         </style>

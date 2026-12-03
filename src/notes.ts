@@ -68,10 +68,18 @@ export const NOTES: Record<string, Note> = {
       "src/panels/calendar/ha-full-calendar.ts",
     ],
   },
-  groupHome: {
+  groupFavourites: {
     was: [
-      ["Favourites", "a heading, then one card per favourite", "one card, rows inside, no heading"],
-      ["Summaries", "a heading, then one card per summary", "one card, rows inside, no heading"],
+      ["Favourites", "a heading, then one card per favourite", "one card, rows inside, no heading, rows 8 apart"],
+    ],
+    code: [
+      "src/panels/lovelace/strategies/home/home-overview-view-strategy.ts",
+      "src/panels/lovelace/sections/hui-grid-section.ts",
+    ],
+  },
+  groupSummaries: {
+    was: [
+      ["Summaries", "a heading, then one card per summary", "one card, rows inside, no heading, rows 8 apart"],
     ],
     code: [
       "src/panels/lovelace/strategies/home/home-overview-view-strategy.ts",
@@ -80,7 +88,7 @@ export const NOTES: Record<string, Note> = {
   },
   homeTitle: {
     was: [
-      ["Page title", "none", "house name, 52 bold (46 on phones)"],
+      ["Page title", "none", "house name, 52 bold (36 on phones)"],
       ["Greeting", "20 bold, the only title", "16 grey, above the house name"],
       ["Edit overview", "Welcome message", "Welcome message + House name"],
     ],
@@ -161,6 +169,7 @@ export const NOTES: Record<string, Note> = {
       ["Corner", "12", "16"],
       ["Each segment's corner", "8", "12"],
       ["Selected segment", "blue", "card fill"],
+      ["Button bar in popups (light modes…)", "48 pill, picked one a 40 circle in the text colour", "44, corner 16; picked one a 36 box, corner 12, card fill"],
     ],
     code: [
       "src/panels/lovelace/cards/map/hui-map-overview.ts",

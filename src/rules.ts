@@ -353,17 +353,25 @@ export const RULES: DesignRule[] = [
       "Card titles: only the size has a setting today (--ha-card-header-font-size). Section labels (heading cards) have settings for size, weight and line height. Uses new tokens: --ha-card-title-font-weight, --ha-card-title-line-height, --ha-card-title-letter-spacing, --ha-heading-card-title-letter-spacing. The weather and calendar cards draw their own titles.",
   },
   {
-    key: "groupHome",
-    name: "Grouped favourites and summaries",
-    rule: "Overview: favourites in one card, summaries in one card; padding 12, rows without their own fill, no title",
+    key: "groupFavourites",
+    name: "Grouped favourites",
+    rule: "Overview: favourites in one card; padding 12, rows 8 apart without their own fill, no title",
     vars: {},
     misses:
-      "The overview strategy puts each favourite and summary in its own card under a heading. Figma's Home page draws them as one Favourites card and one Summaries card.",
+      "The overview strategy puts each favourite in its own card under a heading. Figma's Home page draws one Favourites card.",
+  },
+  {
+    key: "groupSummaries",
+    name: "Grouped summaries",
+    rule: "Overview: summaries in one card; padding 12, rows 8 apart without their own fill, no title",
+    vars: {},
+    misses:
+      "The overview strategy puts each summary in its own card under a heading. Figma's Home page draws one Summaries card.",
   },
   {
     key: "homeTitle",
     name: "Overview title",
-    rule: "Greeting 16 grey, then the house name 52 / 1.05, 700, −5.5% (46 on phones), 6 apart",
+    rule: "Greeting 16 grey, then the house name 52 / 1.05, 700, −5.5% (36 on phones), 8 apart",
     vars: {},
     misses:
       "Overview has no page title. Edit overview › Personalize gets a House name switch next to Welcome message.",
@@ -404,11 +412,17 @@ export const INFO: Record<string, RuleInfo> = {
     works: false,
     todo: "Card titles only have a setting for size; section labels have all but letter spacing. The weather and calendar cards draw their own titles.",
   },
-  groupHome: {
+  groupFavourites: {
     group: "layout",
-    changes: "Overview: favourites in one card, summaries in one card",
+    changes: "Overview: favourites in one card",
     works: false,
-    todo: "The overview builds each favourite and summary as its own card under a heading.",
+    todo: "The overview builds each favourite as its own card under a heading.",
+  },
+  groupSummaries: {
+    group: "layout",
+    changes: "Overview: summaries in one card",
+    works: false,
+    todo: "The overview builds each summary as its own card under a heading.",
   },
   homeTitle: {
     group: "layout",

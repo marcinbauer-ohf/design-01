@@ -118,18 +118,23 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 | Space between cards inside | 8 | 12 |
 | Strip holding a section's handle and menu (edit mode) | the section's corner (a dome) | top corners 16, like the buttons in it |
 
-**Grouped favourites and summaries** (Needs code)
+**Grouped favourites** (Needs code)
 
 | | Was | Now |
 |---|---|---|
-| Favourites | a heading, then one card per favourite | one card, rows inside, no heading |
-| Summaries | a heading, then one card per summary | one card, rows inside, no heading |
+| Favourites | a heading, then one card per favourite | one card, rows inside, no heading, rows 8 apart |
+
+**Grouped summaries** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Summaries | a heading, then one card per summary | one card, rows inside, no heading, rows 8 apart |
 
 **Overview title** (Needs code)
 
 | | Was | Now |
 |---|---|---|
-| Page title | none | house name, 52 bold (46 on phones) |
+| Page title | none | house name, 52 bold (36 on phones) |
 | Greeting | 20 bold, the only title | 16 grey, above the house name |
 | Edit overview | Welcome message | Welcome message + House name |
 
@@ -160,6 +165,7 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 | Corner | 12 | 16 |
 | Each segment's corner | 8 | 12 |
 | Selected segment | blue | card fill |
+| Button bar in popups (light modes…) | 48 pill, picked one a 40 circle in the text colour | 44, corner 16; picked one a 36 box, corner 12, card fill |
 
 **Buttons** (Works now)
 

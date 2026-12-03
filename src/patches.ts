@@ -170,6 +170,38 @@ export const PATCHES: Record<string, string> = {
       border-radius: var(--ha-border-radius-lg, 12px);
     }
   `,
+  /* the button bar in popups (light modes, fan modes…): a Segments control,
+     44 tall, corner 16; the picked one a 36 box, corner 12, card fill, text
+     colour (it was a 48 pill with a sliding 40 circle in the text colour) */
+  "ha-icon-button-group": `
+    :host([d01~="segments"]) {
+      height: var(--ha-segments-height, 48px);
+      border-radius: var(--ha-segments-border-radius, var(--ha-border-radius-4xl));
+      background-color: var(--ha-color-form-background, rgba(139, 145, 151, 0.1));
+    }
+    :host([d01~="segments"]) .thumb {
+      width: 36px;
+      height: 36px;
+      top: calc(50% - 18px);
+      margin-left: 2px;
+      border-radius: calc(var(--ha-segments-border-radius, 16px) - var(--ha-segments-padding, 4px));
+      background-color: var(--card-background-color);
+    }
+    :host([d01~="segments"]) ::slotted(.separator) {
+      height: 28px;
+    }
+  `,
+  "ha-icon-button-toggle": `
+    :host([d01~="segments"][selected]) ha-button::part(base) {
+      color: var(--primary-text-color);
+    }
+    :host([d01~="segments"]) ha-button::part(base)::before {
+      height: 36px;
+      width: 36px;
+      border-radius: calc(var(--ha-segments-border-radius, 16px) - var(--ha-segments-padding, 4px));
+      background-color: var(--card-background-color);
+    }
+  `,
   "ha-tile-icon": `
     :host {
       --tile-icon-size: var(--ha-tile-icon-size, 36px);
@@ -450,27 +482,29 @@ export const PATCHES: Record<string, string> = {
     }
     /* Figma Favourites card / Summaries card: one card, padding 10, corner 34,
        rows inside without a fill of their own; no title */
-    :host([d01~="groupHome"][d01-group]) {
+    :host([d01~="groupFavourites"][d01-group="favourites"]),
+    :host([d01~="groupSummaries"][d01-group="summaries"]) {
       background: var(--ha-card-background, var(--card-background-color));
       border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color));
       border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
       padding: var(--ha-space-3, 12px);
-      --column-gap: 0px;
+      --column-gap: var(--ha-space-2, 8px);
       --ha-tile-head-padding-tall: var(--ha-tile-head-padding-tall-in-card);
       --ha-tile-features-padding: var(--ha-tile-features-padding-in-card);
     }
-    :host([d01~="groupHome"][d01-group]) .card {
+    :host([d01~="groupFavourites"][d01-group="favourites"]) .card,
+    :host([d01~="groupSummaries"][d01-group="summaries"]) .card {
       --ha-card-background: transparent;
       --ha-card-border-width: 0px;
       --ha-card-box-shadow: none;
     }
-    :host([d01~="groupHome"][d01-group="favourites"]) {
-      --row-gap: var(--ha-space-6, 24px);
+    /* favourites and summaries: rows 8 apart, the same in both cards */
+    :host([d01~="groupFavourites"][d01-group="favourites"]),
+    :host([d01~="groupSummaries"][d01-group="summaries"]) {
+      --row-gap: var(--ha-space-2, 8px);
     }
-    :host([d01~="groupHome"][d01-group="summaries"]) {
-      --row-gap: 0px;
-    }
-    :host([d01~="groupHome"][d01-group]) .card:has(hui-heading-card) {
+    :host([d01~="groupFavourites"][d01-group="favourites"]) .card:has(hui-heading-card),
+    :host([d01~="groupSummaries"][d01-group="summaries"]) .card:has(hui-heading-card) {
       display: none;
     }
   `,
