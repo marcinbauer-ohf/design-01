@@ -96,7 +96,7 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 | Edge | 1 line | none (cards keep their 0.4 line) |
 | Area tile corners (card, hover) | card 36, hover 24 | 28, all matching |
 | Icon | 36 | 40 |
-| Padding, one row | 10 sides | 8 top and bottom, 16 at the sides: every tile's icon sits 16 in |
+| Padding, one row | 10 sides | 8 all round (icon corner 16 + 8 = tile corner 24) |
 | Padding, with controls | 10 sides, 0 top | 16 all round, inside a card too |
 | Controls | 42 tall | 44 tall |
 | Space between controls | 12 | 12 |

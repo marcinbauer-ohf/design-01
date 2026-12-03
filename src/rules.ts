@@ -47,14 +47,13 @@ export const RULES: DesignRule[] = [
   {
     key: "tiles",
     name: "Tile layout",
-    rule: "One row: corner 24, padding 8 top and bottom, 16 at the sides, icon 40. With controls: corner 28, padding 16 all round, head at the top, controls 44 tall and 12 apart. No edge line",
+    rule: "One row: corner 24, padding 8 all round, icon 40. With controls: corner 28, padding 16 all round, head at the top, controls 44 tall and 12 apart. No edge line",
     vars: {
       "--ha-tile-border-radius": "24px",
       "--ha-tile-border-radius-tall": "28px",
       "--ha-tile-icon-size": "40px",
-      // one row: 8 top and bottom (56 = 8 + 40 + 8), 16 at the sides so every
-      // tile's icon sits 16 in, one-row or with controls
-      "--ha-tile-head-padding": "0 var(--ha-space-4, 16px)",
+      // one row: 8 all round (56 = 8 + 40 + 8), so corner 24 = icon corner 16 + 8
+      "--ha-tile-head-padding": "0 var(--ha-space-2, 8px)",
       "--ha-tile-head-padding-tall": "var(--ha-space-4, 16px) var(--ha-space-4, 16px) 0",
       "--ha-tile-head-height-tall": "calc(40px + var(--ha-space-3, 12px))",
       "--ha-tile-head-align": "flex-start",
