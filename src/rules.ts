@@ -47,22 +47,20 @@ export const RULES: DesignRule[] = [
   {
     key: "tiles",
     name: "Tile layout",
-    rule: "One row: corner 24, padding 8 all round, icon 40. With controls: corner 28, padding 16 (12 inside a card or coloured section), head at the top, controls 44 tall and 12 apart. No edge line",
+    rule: "One row: corner 24, padding 8 top and bottom, 16 at the sides, icon 40. With controls: corner 28, padding 16 all round, head at the top, controls 44 tall and 12 apart. No edge line",
     vars: {
       "--ha-tile-border-radius": "24px",
       "--ha-tile-border-radius-tall": "28px",
       "--ha-tile-icon-size": "40px",
-      // one row: 8 all round (56 = 8 + 40 + 8), so corner 24 = icon corner 16 + 8
-      "--ha-tile-head-padding": "0 var(--ha-space-2, 8px)",
+      // one row: 8 top and bottom (56 = 8 + 40 + 8), 16 at the sides so every
+      // tile's icon sits 16 in, one-row or with controls
+      "--ha-tile-head-padding": "0 var(--ha-space-4, 16px)",
       "--ha-tile-head-padding-tall": "var(--ha-space-4, 16px) var(--ha-space-4, 16px) 0",
       "--ha-tile-head-height-tall": "calc(40px + var(--ha-space-3, 12px))",
       "--ha-tile-head-align": "flex-start",
       "--ha-tile-head-grow": "0",
       "--ha-tile-head-min-height": "0px",
       "--ha-tile-features-padding": "0 var(--ha-space-4, 16px) var(--ha-space-4, 16px)",
-      // inside a card or coloured section: 12 all round
-      "--ha-tile-head-padding-tall-in-card": "var(--ha-space-3, 12px) var(--ha-space-3, 12px) 0",
-      "--ha-tile-features-padding-in-card": "0 var(--ha-space-3, 12px) var(--ha-space-3, 12px)",
       "--ha-card-feature-gap": "var(--ha-space-3, 12px)",
       "--ha-card-feature-height": "44px",
     },
@@ -199,6 +197,14 @@ export const RULES: DesignRule[] = [
     },
     misses:
       "Uses new tokens: --ha-calendar-line-width, --ha-calendar-inset, --ha-calendar-card-padding, --ha-fab-inset. The week and list views keep their own lines.",
+  },
+  {
+    key: "mediaCards",
+    name: "Plain media cards",
+    rule: "A media player that's off or unavailable is a plain card with normal text; a playing one keeps its artwork colours",
+    vars: {},
+    misses:
+      "The media card fills an off player with the accent and turns it grey; it has no setting for that.",
   },
   {
     key: "popups",
@@ -524,6 +530,12 @@ export const INFO: Record<string, RuleInfo> = {
     changes: "Lines, inset, card padding, Add event",
     works: false,
     todo: "Follows the table rule on its own page and the card rule on a dashboard. Home Assistant has no settings for the calendar's lines, inset or card padding, or for where Add event sits.",
+  },
+  mediaCards: {
+    group: "parts",
+    changes: "Media card when the player is off: plain card, not grey",
+    works: false,
+    todo: "The media card fills an off player with the accent and turns it grey. There is no setting for that.",
   },
   popups: {
     group: "lists",

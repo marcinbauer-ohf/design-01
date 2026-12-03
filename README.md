@@ -85,6 +85,7 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 |---|---|---|
 | Corner | 12 | 36 |
 | Edge | 1 | 0.4 |
+| Media card content from the edge | 16 | 28, like card titles (icons line up by their glyph) |
 
 **Tile layout** (Needs code)
 
@@ -95,9 +96,8 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 | Edge | 1 line | none (cards keep their 0.4 line) |
 | Area tile corners (card, hover) | card 36, hover 24 | 28, all matching |
 | Icon | 36 | 40 |
-| Padding, one row | 10 sides | 8 all round (icon corner 16 + 8 = tile corner 24) |
-| Padding, with controls | 10 sides, 0 top | 16 all round |
-| Padding, with controls, inside a card or coloured section | 10 sides, 0 top | 12 all round |
+| Padding, one row | 10 sides | 8 top and bottom, 16 at the sides: every tile's icon sits 16 in |
+| Padding, with controls | 10 sides, 0 top | 16 all round, inside a card too |
 | Controls | 42 tall | 44 tall |
 | Space between controls | 12 | 12 |
 
@@ -166,6 +166,12 @@ Was = Home Assistant today. Now = with the switch on. Spacing uses Home Assistan
 | Each segment's corner | 8 | 12 |
 | Selected segment | blue | card fill |
 | Button bar in popups (light modes…) | 48 pill, picked one a 40 circle in the text colour | 44, corner 16; picked one a 36 box, corner 12, card fill |
+
+**Plain media cards** (Needs code)
+
+| | Was | Now |
+|---|---|---|
+| Player off or unavailable | accent fill turned grey, faded film icon, white text | plain card, normal text |
 
 **Buttons** (Works now)
 

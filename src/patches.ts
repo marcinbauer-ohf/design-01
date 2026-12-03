@@ -31,10 +31,6 @@ const sectionContainer = `
   .section-container.has-background {
     padding: var(--ha-section-padding, var(--ha-space-2));
     --ha-section-inner-gap: var(--ha-section-background-gap);
-    /* a tile inside a card pads 12, not 16 (Matt, 2 Dec): a two-row tile is
-       124 here, so 16 would leave 6 between head and control */
-    --ha-tile-head-padding-tall: var(--ha-tile-head-padding-tall-in-card);
-    --ha-tile-features-padding: var(--ha-tile-features-padding-in-card);
   }
   .section-container.align-background {
     margin-top: var(--ha-section-padding, var(--ha-space-2));
@@ -339,6 +335,47 @@ export const PATCHES: Record<string, string> = {
       padding-inline-start: var(--ha-entity-row-info-gap, 16px);
     }
   `,
+  /* the media card keeps its own 16 from the edge, made for a 12 corner; with
+     the 36 corner its content moves in to 28 like any card title. Icon buttons
+     are bigger than their glyphs, so they're pulled out by the difference:
+     the glyphs (not the buttons) line up at 28. */
+  "hui-media-control-card": `
+    :host([d01~="cards"]) .player {
+      padding: var(--ha-space-4, 16px) calc(var(--ha-space-3, 12px) + var(--ha-space-4, 16px));
+    }
+    :host([d01~="cards"]) .player.no-image:not(.no-controls) {
+      padding-bottom: calc(var(--ha-space-4, 16px) - 7px);
+    }
+    /* the ⋮ is a 40 button round a 24 glyph: 8 + 8 puts the glyph 16 down,
+       level with the device icon, and 20 + 8 puts it 28 in */
+    :host([d01~="cards"]) .more-info {
+      top: var(--ha-space-2, 8px);
+      inset-inline-end: var(--ha-space-5, 20px);
+    }
+    :host([d01~="cards"]) .controls {
+      margin-inline-start: -7px;
+      padding-inline-end: 0;
+    }
+    :host([d01~="cards"]) ha-icon-button.browse-media,
+    :host([d01~="cards"]) ha-icon-button.join-media {
+      margin-inline-end: -10px;
+    }
+    /* a player that's off or unavailable: Home Assistant fills the card with
+       the accent and greys it out; a plain card with normal text instead.
+       A playing card keeps its artwork colours */
+    :host([d01~="mediaCards"]) .background.off {
+      filter: none;
+    }
+    :host([d01~="mediaCards"]) .background.off .color-block {
+      background-color: var(--card-background-color);
+    }
+    :host([d01~="mediaCards"]) .background.off .no-img {
+      opacity: 0;
+    }
+    :host([d01~="mediaCards"]) .player.off {
+      color: var(--primary-text-color);
+    }
+  `,
   "hui-history-graph-card": `
     /* the chevron makes the row 24, so 16 + 24 + 12 = 52 like any title */
     :host([d01~="titles"]) .card-header {
@@ -489,8 +526,6 @@ export const PATCHES: Record<string, string> = {
       border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
       padding: var(--ha-space-3, 12px);
       --column-gap: var(--ha-space-2, 8px);
-      --ha-tile-head-padding-tall: var(--ha-tile-head-padding-tall-in-card);
-      --ha-tile-features-padding: var(--ha-tile-features-padding-in-card);
     }
     :host([d01~="groupFavourites"][d01-group="favourites"]) .card,
     :host([d01~="groupSummaries"][d01-group="summaries"]) .card {
