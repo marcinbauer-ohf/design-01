@@ -22,7 +22,7 @@ import {
   type GroupKey,
 } from "./rules";
 
-const VERSION = "0.3.6";
+const VERSION = "0.3.7";
 
 declare global {
   interface Window {
@@ -1230,6 +1230,20 @@ const profileSwitch = (el: HTMLElement) => {
   }
   if (row.checked !== settings.showButton) row.checked = settings.showButton;
 };
+
+/* add the row as soon as the page draws, not on the next 1.5 s tick, so
+   it never pops in late */
+customElements.whenDefined("ha-profile-section-browser").then(() => {
+  type Proto = { updated?: (c: Map<string, unknown>) => void; __d01?: boolean };
+  const proto = customElements.get("ha-profile-section-browser")?.prototype as Proto | undefined;
+  if (!proto || proto.__d01) return;
+  proto.__d01 = true;
+  const updated = proto.updated;
+  proto.updated = function (this: HTMLElement, changed: Map<string, unknown>) {
+    updated?.call(this, changed);
+    profileSwitch(this);
+  };
+});
 
 /* ---------- start ---------- */
 
