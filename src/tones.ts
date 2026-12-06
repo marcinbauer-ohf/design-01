@@ -8,7 +8,7 @@
  *   cool, or brightness only) is the brightness bar's amber, not its kelvin's
  *   peach.
  * - Alerts are a solid red chip with a white icon.
- * - A summary's icon is its colour on the plain grey chip; a grey summary
+ * - A summary's icon is its colour, with no chip (only soft shading); a grey summary
  *   keeps the text colour.
  */
 

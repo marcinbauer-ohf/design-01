@@ -152,6 +152,11 @@ export const PATCHES: Record<string, string> = {
       --ha-card-border-radius: var(--ha-tile-border-radius-tall);
       border-radius: var(--ha-tile-border-radius-tall);
     }
+    /* the area's own icon stays bare, as in Home Assistant: it isn't a
+       button and doesn't toggle anything (Matt, 6 Dec) */
+    ha-tile-icon {
+      --d01-icon-bare: 1;
+    }
   `,
   /* the coloured icons on the Settings page were fixed circles: give them
      the icon button's shape */
@@ -217,7 +222,8 @@ export const PATCHES: Record<string, string> = {
     .container ha-svg-icon {
       color: var(--ha-tile-icon-glyph, var(--tile-icon-color));
     }
-    /* icons you can't tap (summaries) get the same box: Figma Summary tile */
+    /* icons you can't tap (summaries) have no grey box (Matt, 6 Dec): only
+       the soft 3D shading below, when Soft icon chips is on */
     :host([d01~="colours"]) .container:not(.background):not(:has(img)) {
       isolation: isolate;
     }
@@ -225,9 +231,22 @@ export const PATCHES: Record<string, string> = {
       content: "";
       position: absolute;
       inset: 0;
-      background-color: var(--ha-tile-icon-fill);
-      opacity: var(--ha-tile-icon-fill-opacity);
+      background-color: transparent;
       z-index: -1;
+    }
+    @container style(--d01-icon-bare: 1) {
+      .container:not(.background)::before {
+        display: none;
+      }
+    }
+    /* demo icon chips: soft 3D, a lit top edge and the icon's own colour
+       along the base (only on boxes that aren't buttons) */
+    :host([d01~="colours"][d01~="softChips"]) .container:not(.background):not(:has(img))::before {
+      background-image: linear-gradient(180deg, var(--ha-icon-soft-top), transparent);
+      box-shadow:
+        inset 0 1px 0 var(--ha-icon-soft-edge),
+        inset 0 -1px 0 color-mix(in srgb, var(--d01-sum-ink, var(--ha-tile-icon-glyph, currentColor)) 3%, transparent),
+        inset 0 -3px 6px color-mix(in srgb, var(--d01-sum-ink, var(--ha-tile-icon-glyph, currentColor)) 3.5%, transparent);
     }
   `,
   "hui-card-features": `
@@ -295,7 +314,8 @@ export const PATCHES: Record<string, string> = {
       padding: var(--ha-space-4, 16px) calc(var(--ha-space-3, 12px) + var(--ha-space-4, 16px)) var(--ha-space-4, 16px);
     }
   `,
-  /* a card of rows: rows 10 in from the card, title lined up with the icons */
+  /* a card of rows: each line is a one-row tile (as in the Favourites card),
+     12 in from the card, 8 apart */
   "hui-entities-card": `
     :host([d01~="titles"]) .card-content {
       padding: var(--ha-space-3, 12px);
@@ -308,10 +328,19 @@ export const PATCHES: Record<string, string> = {
     #states > div {
       padding: var(--ha-entity-row-padding, 0px);
       min-height: var(--ha-entity-row-min-height, auto);
+      border-radius: var(--ha-entity-row-border-radius, 0);
       display: var(--ha-entity-row-display, block);
       flex-direction: column;
       justify-content: center;
       box-sizing: border-box;
+    }
+    /* a line highlights on hover like a tile does: the grey of an off tile
+       at 4% (section titles and dividers don't) */
+    :host([d01~="rows"]) #states > div:not(:has(> hui-section-row, > hui-divider-row)) {
+      transition: background-color 180ms ease-in-out;
+    }
+    :host([d01~="rows"]) #states > div:not(:has(> hui-section-row, > hui-divider-row)):hover {
+      background-color: color-mix(in srgb, var(--state-inactive-color, #969696) 4%, transparent);
     }
   `,
   /* Figma Icon button › State=Opens on rows: tapping the row opens its popup */
@@ -329,6 +358,13 @@ export const PATCHES: Record<string, string> = {
       border-radius: var(--ha-icon-button-border-radius, 50%);
       background: var(--ha-icon-opens-fill);
       --ha-state-badge-ink: text;
+    }
+    :host([d01~="icons"][d01~="softChips"]) state-badge:not(.has-image):not(.has-media-image) {
+      background-image: linear-gradient(180deg, var(--ha-icon-soft-top), transparent);
+      box-shadow:
+        inset 0 1px 0 var(--ha-icon-soft-edge),
+        inset 0 -1px 0 color-mix(in srgb, currentColor 3%, transparent),
+        inset 0 -3px 6px color-mix(in srgb, currentColor 3.5%, transparent);
     }
     .info {
       padding-left: var(--ha-entity-row-info-gap, 16px);

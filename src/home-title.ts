@@ -146,7 +146,7 @@ class HomeTitle extends HTMLElement {
           h1 {
             margin: 0;
             font-size: 52px;
-            font-weight: 700;
+            font-weight: 800;
             line-height: 1.05;
             letter-spacing: -0.055em;
             color: var(--primary-text-color);

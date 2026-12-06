@@ -127,7 +127,7 @@ export const RULES: DesignRule[] = [
   {
     key: "rows",
     name: "Rows",
-    rule: "Rows 56 tall (8 above and below a 40 icon, 12 at the sides), corner 24, gap 12, picture 40 with corner 16",
+    rule: "Rows 56 tall (8 above and below a 40 icon, 12 at the sides), corner 24, gap 12, picture 40 with corner 16. Entities card lines are one-row tiles: padding 8 all round, 8 apart, value on the right",
     vars: {
       "--ha-list-row-border-radius": "24px",
       "--ha-list-row-padding": "var(--ha-space-3, 12px)",
@@ -141,11 +141,14 @@ export const RULES: DesignRule[] = [
       "--ha-row-item-padding-block": "var(--ha-space-1, 4px)",
       "--ha-row-item-padding-inline": "var(--ha-space-3, 12px)",
       "--ha-row-item-gap": "var(--ha-space-3, 12px)",
-      // entities card rows: 56 tall (8 + 40 + 8), touching, icon 12 from the words
-      "--ha-entity-row-padding": "var(--ha-space-2, 8px) var(--ha-space-3, 12px)",
+      // entities card lines are one-row tiles, like the Favourites card: 56
+      // tall (8 + 40 + 8), padding 8 all round, corner 24, 8 apart, no fill,
+      // value on the right; icon 12 from the words
+      "--ha-entity-row-padding": "var(--ha-space-2, 8px)",
       "--ha-entity-row-min-height": "56px",
       "--ha-entity-row-display": "flex",
-      "--entities-card-row-gap": "0px",
+      "--ha-entity-row-border-radius": "24px",
+      "--entities-card-row-gap": "var(--ha-space-2, 8px)",
       "--ha-entity-row-info-gap": "var(--ha-space-3, 12px)",
     },
     misses:
@@ -204,6 +207,17 @@ export const RULES: DesignRule[] = [
     vars: {},
     misses:
       "The media card fills an off player with the accent and turns it grey; it has no setting for that.",
+  },
+  {
+    key: "softChips",
+    name: "Soft icon chips",
+    rule: "An icon that isn't a button gets a soft 3D look: a touch lighter at the top, a lit top edge and a faint shade along the base in the icon's colour. In a row it keeps its faint box; a summary icon has no box, only the shading; the area card's own icon stays bare",
+    vars: {
+      "--ha-icon-soft-top": "rgba(255, 255, 255, 0.03)",
+      "--ha-icon-soft-edge": "rgba(255, 255, 255, 0.0375)",
+    },
+    misses:
+      "Home Assistant's icon boxes are flat and have no setting for a lit edge or shade.",
   },
   {
     key: "popups",
@@ -376,7 +390,7 @@ export const RULES: DesignRule[] = [
   {
     key: "homeTitle",
     name: "Overview title",
-    rule: "Greeting 16 grey, then the house name 52 / 1.05, 700, −5.5% (36 on phones), 8 apart",
+    rule: "Greeting 16 grey, then the house name 52 / 1.05, 800, −5.5% (36 on phones), 8 apart",
     vars: {},
     misses:
       "Overview has no page title. Edit overview › Personalize gets a House name switch next to Welcome message.",
@@ -529,6 +543,12 @@ export const INFO: Record<string, RuleInfo> = {
     changes: "Lines, inset, card padding, Add event",
     works: false,
     todo: "Follows the table rule on its own page and the card rule on a dashboard. Home Assistant has no settings for the calendar's lines, inset or card padding, or for where Add event sits.",
+  },
+  softChips: {
+    group: "parts",
+    changes: "Icons that aren't buttons: soft 3D box, as in the demo",
+    works: false,
+    todo: "Home Assistant's icon boxes are flat. There is no setting for the lit edge and shade.",
   },
   mediaCards: {
     group: "parts",

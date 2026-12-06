@@ -32,7 +32,7 @@ export const NOTES: Record<string, Note> = {
       ["Warmth bar", "Home Assistant's kelvin colours (peach to blue)", "#FFAA00, #FFC247, warm white #FFF7EE, cool #D7E7FF"],
       ["Alerts (smoke, leak, unlocked, triggered…)", "red at 20%", "solid red #E53935 chip, white icon"],
       ["Tile icon at rest", "its colour at 20%", "solid grey chip #3A3A3A dark / #E6E6E6 light, icon in the text colour"],
-      ["Summaries", "coloured icon, no chip", "grey chip, icon in its colour (dark enough to read)"],
+      ["Summaries", "coloured icon, no chip", "no chip, icon in its colour (dark enough to read), only the soft 3D shading"],
       ["Badge icons with no state colour (sensors)", "accent blue", "the text colour"],
     ],
     code: [
@@ -57,7 +57,7 @@ export const NOTES: Record<string, Note> = {
       ["Weather condition", "28", "18"],
       ["Calendar month", "24", "18, 500"],
       ["Card title place", "20 down, 16 in, 24 above the content", "16 down, 28 in (card 12 + 16), 16 above the content"],
-      ["Card content", "16 in", "12 in"],
+      ["Card content", "16 in", "12 in; words 28 in, lined up with the title"],
       ["Calendar title row", "12 down, 8 in", "28 tall, 12 down, title 28 in; Today and views 20 in, 12 below"],
       ["Section label (Summaries, Favourites…)", "16, 400, line 1.6", "18, 400, line 1.2, −1% (16 on phones)"],
     ],
@@ -88,7 +88,7 @@ export const NOTES: Record<string, Note> = {
   },
   homeTitle: {
     was: [
-      ["Page title", "none", "house name, 52 bold (36 on phones)"],
+      ["Page title", "none", "house name, 52, weight 800 (36 on phones)"],
       ["Greeting", "20 bold, the only title", "16 grey, above the house name"],
       ["Edit overview", "Welcome message", "Welcome message + House name"],
     ],
@@ -219,7 +219,7 @@ export const NOTES: Record<string, Note> = {
       ["Rows with two lines of text", "56", "64"],
       ["Space under the last row of a card (settings, profile)", "0", "12"],
       ["Map pictures", "48, corner 12", "40, corner 16"],
-      ["Entities card rows", "40 tall, 8 apart, words 16 from the icon", "56 tall, 12 in, touching, words 12 from the icon"],
+      ["Entities card rows", "40 tall, 8 apart, words 16 from the icon", "one-row tiles like the Favourites card: 56 tall, padding 8 all round, corner 24, 8 apart, value on the right, words 12 from the icon, highlight on hover like a tile"],
     ],
     code: [
       "src/components/item/ha-list-item-base.ts",
@@ -246,6 +246,14 @@ export const NOTES: Record<string, Note> = {
       "src/components/automation/ha-automation-row.ts",
       "src/panels/config/automation/styles.ts",
     ],
+  },
+  softChips: {
+    was: [
+      ["Icon that isn't a button in a row", "flat faint box", "same box, a touch lighter at the top, lit top edge, faint shade along the base in the icon's colour"],
+      ["Summary icon", "bare", "no box, only the soft 3D shading (lit top edge, faint shade along the base in the icon's colour)"],
+      ["Area card's own icon", "bare", "bare, no box (it isn't a button and toggles nothing)"],
+    ],
+    code: ["src/components/tile/ha-tile-icon.ts", "src/components/entity/state-badge.ts"],
   },
   mediaCards: {
     was: [
