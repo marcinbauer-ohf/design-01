@@ -4,6 +4,21 @@ Design 01's rules as on/off switches on your own Home Assistant. Flip a switch a
 
 Your switches are kept in your browser only. Nothing changes for anyone else in your home, and nothing is saved to Home Assistant.
 
+
+# Install
+
+In HACS, open the menu → Custom repositories, add this repository's URL with the type Dashboard, and install Design 01.
+
+So it loads on every page (settings too, not only dashboards), add this to configuration.yaml and restart Home Assistant:
+
+frontend:
+  extra_module_url:
+    - /hacsfiles/design-01/design-01.js
+Reload the page. The Design 01 button is at the bottom centre.
+
+To remove it, delete those lines and uninstall it in HACS.
+
+
 ## What the switches do
 
 The switches are in four groups: **Look** (colours, font, shadows), **Layout** (grid, sections, cards, tiles), **Parts** (icon buttons, controls, buttons, switch, fields, segments) and **Lists and popups** (rows, tables, automation rows, popups, cards inside popups and settings).
