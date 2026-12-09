@@ -7,7 +7,11 @@ Your switches are kept in your browser only. Nothing changes for anyone else in 
 
 # Install
 
-In HACS, open the menu → Custom repositories, add this repository's URL with the type Dashboard, and install Design 01.
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mbb365&repository=design-01&category=plugin)
+
+Select the button to open Design 01 in HACS on your own Home Assistant, then install it.
+
+Or do it by hand: in HACS, open the menu → Custom repositories, add this repository's URL with the type Dashboard, and install Design 01.
 
 So it loads on every page (settings too, not only dashboards), add this to configuration.yaml and restart Home Assistant:
 
